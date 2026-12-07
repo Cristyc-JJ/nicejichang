@@ -1,0 +1,30 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/layout/Breadcrumb.astro';
+import type { MediaAsset } from '@data/media';
+import { buildBreadcrumbSchema, type BreadcrumbItem } from '@utils/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  breadcrumbs: BreadcrumbItem[];
+  bannerImage?: MediaAsset;
+  schemas?: Array<Record<string, unknown> | null>;
+}
+
+const { title, description, breadcrumbs, bannerImage: _bannerImage, schemas = [] } = Astro.props;
+const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbs);
+---
+
+<BaseLayout title={title} description={description} showReadingProgress={true} schemas={[breadcrumbSchema, ...schemas]}>
+  <div class="page-banner-wrap">
+    <div class="page-banner page-banner--css">
+      <div class="page-banner__scrim" aria-hidden="true"></div>
+      <div class="page-banner__inner">
+        <Breadcrumb items={breadcrumbs} />
+        <slot name="hero" />
+      </div>
+    </div>
+  </div>
+  <slot />
+</BaseLayout>

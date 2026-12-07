@@ -1,0 +1,24 @@
+---
+interface Props {
+  brandName: string;
+  positioning: string;
+  summary: string;
+  lastUpdated: string;
+}
+
+const { brandName, positioning, summary, lastUpdated } = Astro.props;
+---
+
+<div class="card card--dark" style="margin-block: 1.5rem;">
+  <div class="between">
+    <span class="eyebrow" style="color: #7DD3FC;">EDITORIAL SUMMARY</span>
+    <span class="badge badge--glass">{positioning}</span>
+  </div>
+  <h3 class="h4" style="margin-top: 0.45rem; color: #FFFFFF;">{brandName} · 编辑部综合评价</h3>
+  <p style="margin-top: var(--space-3); font-size: var(--text-sm); color: var(--color-dark-secondary); line-height: var(--leading-relaxed);">
+    {summary}
+  </p>
+  <p class="caption tabular-nums" style="margin-top: var(--space-3); color: var(--color-dark-muted);">
+    最近更新：{lastUpdated}
+  </p>
+</div>

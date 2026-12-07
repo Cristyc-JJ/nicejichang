@@ -1,0 +1,25 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  actionLabel?: string;
+  actionHref?: string;
+  dark?: boolean;
+}
+
+const { eyebrow, title, description, actionLabel, actionHref, dark = false } = Astro.props;
+---
+
+<div class="section-heading">
+  <div class="section-heading__left">
+    <span class="eyebrow">{eyebrow}</span>
+    <h2 class="section-heading__title">{title}</h2>
+    {description && <p class="section-heading__desc">{description}</p>}
+  </div>
+  {actionLabel && actionHref && (
+    <a href={actionHref} class={dark ? 'btn btn--dark-outline btn--sm' : 'btn btn--secondary btn--sm'}>
+      {actionLabel} →
+    </a>
+  )}
+</div>

@@ -1,0 +1,155 @@
+---
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '站内搜索' },
+];
+---
+
+<CategoryLayout
+  title="站内搜索"
+  description="基于 Pagefind 静态全文检索与本地目录索引，快速定位品牌档案、深度评测、静态套餐与客户端技术指南。"
+  eyebrow="STATIC SEARCH"
+  breadcrumbs={breadcrumbs}
+  stats={[
+    { label: '检索引擎', value: 'Pagefind Static' },
+    { label: '隐私保护', value: '纯本地无追踪' },
+    { label: '快捷键', value: 'Ctrl + K' },
+    { label: '索引范围', value: '全站内容' },
+  ]}
+>
+  <section class="section section--compact">
+    <div class="container container--narrow">
+      <div class="card">
+        <form id="page-search-form" class="newsletter-box__form" role="search">
+          <label for="page-search-input" class="sr-only">输入搜索关键词</label>
+          <input
+            id="page-search-input"
+            name="q"
+            type="search"
+            class="newsletter-box__input"
+            placeholder="输入关键词，例如：边缘节点、极连云、Clash、Mihomo、套餐..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn--primary btn--sm">搜索</button>
+        </form>
+
+        <p id="page-search-status" class="caption" style="margin-top: var(--space-4);">
+          输入关键词开始检索。构建完成后将自动启用 Pagefind 分片全文索引。
+        </p>
+
+        <div id="page-search-results" class="stack-sm" style="margin-top: var(--space-4);"></div>
+      </div>
+    </div>
+  </section>
+</CategoryLayout>
+
+<script is:inline>
+  (() => {
+    const form = document.getElementById('page-search-form');
+    const input = document.getElementById('page-search-input');
+    const status = document.getElementById('page-search-status');
+    const results = document.getElementById('page-search-results');
+    let pf = null;
+    let pfChecked = false;
+
+    async function getPagefind() {
+      if (pfChecked) return pf;
+      pfChecked = true;
+      try {
+        const mod = await import('/pagefind/pagefind.js');
+        await mod.init();
+        pf = mod;
+      } catch {
+        pf = null;
+      }
+      return pf;
+    }
+
+    async function runSearch(query) {
+      const q = (query || '').trim();
+      const fallback = window.__NICE_SEARCH_INDEX__ || [];
+
+      if (!q) {
+        if (status) status.textContent = `全部可检索目录入口（共 ${fallback.length} 项）`;
+        if (results) {
+          results.innerHTML = fallback
+            .map(
+              (item) => `
+              <a class="search-dialog__result" href="${item.url}" style="border-color: var(--color-border);">
+                <div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:center;">
+                  <strong>${item.title}</strong>
+                  <span class="badge">${item.type}</span>
+                </div>
+                <span class="caption">${item.summary}</span>
+              </a>`
+            )
+            .join('');
+        }
+        return;
+      }
+
+      const engine = await getPagefind();
+      if (engine) {
+        const res = await engine.search(q);
+        const list = await Promise.all(res.results.slice(0, 15).map((r) => r.data()));
+        if (status) status.textContent = `Pagefind 全文检索找到 ${res.results.length} 条与“${q}”相关的结果`;
+        if (results) {
+          results.innerHTML = list.length
+            ? list
+                .map(
+                  (item) => `
+                  <a class="search-dialog__result" href="${item.url}" style="border-color: var(--color-border);">
+                    <strong>${item.meta?.title || item.url}</strong>
+                    <span class="caption">${item.excerpt}</span>
+                  </a>`
+                )
+                .join('')
+            : '<p class="caption">未找到匹配结果，请尝试更换关键词。</p>';
+        }
+        return;
+      }
+
+      const lowered = q.toLowerCase();
+      const matched = fallback.filter(
+        (item) =>
+          item.title.toLowerCase().includes(lowered) ||
+          item.summary.toLowerCase().includes(lowered) ||
+          item.type.toLowerCase().includes(lowered)
+      );
+      if (status) status.textContent = `本地索引检索找到 ${matched.length} 条与“${q}”相关的结果`;
+      if (results) {
+        results.innerHTML = matched.length
+          ? matched
+              .map(
+                (item) => `
+                <a class="search-dialog__result" href="${item.url}" style="border-color: var(--color-border);">
+                  <div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:center;">
+                    <strong>${item.title}</strong>
+                    <span class="badge">${item.type}</span>
+                  </div>
+                  <span class="caption">${item.summary}</span>
+                </a>`
+              )
+              .join('')
+          : '<p class="caption">未找到匹配结果。</p>';
+      }
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get('q') || '';
+    if (input) input.value = initialQ;
+    runSearch(initialQ);
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = input?.value || '';
+      const nextUrl = val ? `?q=${encodeURIComponent(val)}` : window.location.pathname;
+      window.history.replaceState({}, '', nextUrl);
+      runSearch(val);
+    });
+
+    input?.addEventListener('input', (e) => runSearch(e.target.value));
+  })();
+</script>

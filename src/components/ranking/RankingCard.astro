@@ -1,0 +1,82 @@
+---
+interface Props {
+  rank: number;
+  slug: string;
+  name: string;
+  code: string;
+  category: string;
+  summary: string;
+  priceDisplay: string;
+  trafficDisplay: string;
+  routeType: string;
+  reviewSlug?: string;
+  officialUrl: string;
+  isDemo?: boolean;
+}
+
+const {
+  rank,
+  slug,
+  name,
+  code,
+  category,
+  summary,
+  priceDisplay,
+  trafficDisplay,
+  routeType,
+  reviewSlug,
+  officialUrl,
+  isDemo = true,
+} = Astro.props;
+---
+
+<article class={rank === 1 ? 'ranking-card ranking-card--top reveal' : 'ranking-card reveal'}>
+  <div class="ranking-card__rank" aria-label={`演示排序第 ${rank} 位`}>
+    <span class="ranking-card__rank-label">NO.</span>
+    <span class="ranking-card__rank-num">{String(rank).padStart(2, '0')}</span>
+  </div>
+
+  <div class="ranking-card__brand">
+    <div class="brand-monogram" aria-hidden="true">{code}</div>
+    <div class="stack-sm" style="gap: 0.35rem;">
+      <div class="cluster" style="gap: 0.45rem;">
+        <h3 class="h4">
+          <a href={`/brands/${slug}/`}>{name}</a>
+        </h3>
+        <span class="badge">{category}</span>
+        {isDemo && <span class="badge badge--demo">DEMO</span>}
+      </div>
+      <p style="font-size: var(--text-sm); color: var(--color-text-secondary);">{summary}</p>
+    </div>
+  </div>
+
+  <div class="ranking-card__specs">
+    <div>
+      <div class="spec-cell__label">套餐价格</div>
+      <div class="spec-cell__value tabular-nums">{priceDisplay}</div>
+    </div>
+    <div>
+      <div class="spec-cell__label">流量信息</div>
+      <div class="spec-cell__value tabular-nums">{trafficDisplay}</div>
+    </div>
+    <div>
+      <div class="spec-cell__label">线路信息</div>
+      <div class="spec-cell__value">{routeType}</div>
+    </div>
+  </div>
+
+  <div class="ranking-card__actions">
+    {reviewSlug ? (
+      <a href={`/reviews/${reviewSlug}/`} class="btn btn--primary btn--sm">深度评测</a>
+    ) : (
+      <a href={`/brands/${slug}/`} class="btn btn--dark btn--sm">查看档案</a>
+    )}
+    <a
+      href={officialUrl}
+      class="btn btn--secondary btn--sm"
+      title="演示占位入口，不指向真实外部站点"
+    >
+      官方入口占位
+    </a>
+  </div>
+</article>

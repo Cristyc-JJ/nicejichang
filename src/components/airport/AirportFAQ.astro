@@ -1,0 +1,30 @@
+---
+import FAQAccordion from '@components/common/FAQAccordion.astro';
+import type { AirportFAQItem } from '@data/airports';
+
+interface Props {
+  items: AirportFAQItem[];
+  brandName: string;
+  couponCode: string;
+}
+
+const { items, brandName, couponCode } = Astro.props;
+
+const effectiveItems =
+  items.length > 0
+    ? items
+    : [
+        {
+          id: 'default-coupon',
+          question: `${brandName} 下单时如何使用优惠码？`,
+          answer: `在官网结算页面的优惠码输入框填写 ${couponCode} 并点击验证，即可按官网当前活动规则自动抵扣相应折扣。`,
+        },
+        {
+          id: 'default-clients',
+          question: `${brandName} 支持哪些常见客户端？`,
+          answer: `兼容主流 Clash Verge Rev（Mihomo 内核）、Shadowrocket、Stash、Clash Meta for Android 与 sing-box 等多平台客户端。`,
+        },
+      ];
+---
+
+<FAQAccordion items={effectiveItems} openFirst={true} />

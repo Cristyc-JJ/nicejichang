@@ -1,0 +1,188 @@
+/* ==========================================================================
+   Immersive Full-Image Hero & Category Image Banners (32px / 30px Rounded)
+   ========================================================================== */
+
+.hero-wrap {
+  padding: var(--space-4) var(--gutter) var(--space-8);
+}
+
+.hero-stage {
+  position: relative;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  min-height: clamp(540px, 72vh, 680px);
+  border-radius: var(--radius-hero);
+  overflow: hidden;
+  background-color: var(--color-dark);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 5vw, 4rem);
+}
+
+.hero-stage__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero-stage__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-stage__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(120deg, rgba(11, 17, 32, 0.82) 0%, rgba(15, 23, 42, 0.56) 52%, rgba(30, 27, 75, 0.62) 100%),
+    linear-gradient(180deg, rgba(11, 17, 32, 0.25) 0%, rgba(11, 17, 32, 0.72) 100%);
+}
+
+.hero-stage__content {
+  position: relative;
+  z-index: 3;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  color: #FFFFFF;
+}
+
+.hero-stage__title {
+  color: #FFFFFF;
+  font-size: clamp(2.2rem, 1.55rem + 2.5vw, 3.65rem);
+  line-height: 1.15;
+  text-shadow: 0 8px 32px rgba(11, 17, 32, 0.45);
+}
+
+.hero-stage__title-grad {
+  background: linear-gradient(120deg, #7DD3FC 0%, #93C5FD 48%, #C4B5FD 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-stage__desc {
+  max-width: 58ch;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.15rem);
+  color: rgba(241, 245, 249, 0.9);
+  line-height: var(--leading-relaxed);
+}
+
+.hero-stage__search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 560px;
+  padding: 0.42rem 0.42rem 0.42rem 1.1rem;
+  border-radius: var(--radius-input);
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 12px 32px rgba(11, 17, 32, 0.28);
+}
+
+.hero-stage__search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: var(--text-sm);
+  outline: none;
+}
+
+.hero-stage__search input::placeholder {
+  color: rgba(226, 232, 240, 0.78);
+}
+
+.hero-stage__floating-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: var(--space-2);
+}
+
+/* Category & Inner Page Image Banner (30px Rounded) */
+.page-banner-wrap {
+  padding: var(--space-3) var(--gutter) var(--space-6);
+}
+
+.page-banner {
+  position: relative;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  background-color: var(--color-dark);
+  box-shadow: var(--shadow-md);
+  padding: clamp(2rem, 4vw, 3.25rem) clamp(1.5rem, 4vw, 3rem);
+  color: #FFFFFF;
+}
+
+.page-banner__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.page-banner__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.page-banner--css {
+  background:
+    radial-gradient(ellipse 65% 80% at 88% 15%, rgba(56, 189, 248, 0.24), transparent 62%),
+    radial-gradient(ellipse 60% 70% at 12% 88%, rgba(139, 92, 246, 0.22), transparent 62%),
+    linear-gradient(135deg, #0B1120 0%, #152242 52%, #27235C 100%);
+}
+
+.page-banner__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(125deg, rgba(11, 17, 32, 0.42) 0%, rgba(15, 23, 42, 0.28) 60%, rgba(49, 46, 129, 0.32) 100%);
+}
+
+.page-banner__inner {
+  position: relative;
+  z-index: 2;
+}
+
+.page-banner__grid {
+  margin-top: var(--space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
+  gap: var(--space-8);
+  align-items: end;
+}
+
+.page-banner__title {
+  margin-top: var(--space-3);
+  color: #FFFFFF;
+}
+
+.page-banner__desc {
+  margin-top: var(--space-3);
+  max-width: 62ch;
+  color: rgba(226, 232, 240, 0.9);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+}
+
+.page-banner__stats {
+  padding: var(--space-4) var(--space-5);
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}

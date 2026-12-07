@@ -1,0 +1,43 @@
+---
+interface Props {
+  index: string;
+  title: string;
+  description: string;
+  href: string;
+  meta: string;
+  spanClass: string;
+  variant?: 'default' | 'dark' | 'accent';
+}
+
+const {
+  index,
+  title,
+  description,
+  href,
+  meta,
+  spanClass,
+  variant = 'default',
+} = Astro.props;
+
+const cardClass = [
+  'feature-card',
+  variant === 'dark' ? 'feature-card--dark' : '',
+  variant === 'accent' ? 'feature-card--accent-edge' : '',
+].filter(Boolean).join(' ');
+---
+
+<a href={href} class={`${spanClass} reveal`} style="display: block; height: 100%;">
+  <article class={cardClass}>
+    <div>
+      <span class="feature-card__index">{index}</span>
+      <h3 class="feature-card__title">{title}</h3>
+      <p class="feature-card__desc">{description}</p>
+    </div>
+    <div class="feature-card__footer">
+      <span class="tabular-nums" style={variant === 'dark' ? 'color: var(--color-dark-muted);' : 'color: var(--color-text-muted);'}>
+        {meta}
+      </span>
+      <span style="color: var(--color-accent);">进入栏目 →</span>
+    </div>
+  </article>
+</a>

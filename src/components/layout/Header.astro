@@ -1,0 +1,76 @@
+---
+import { SITE } from '@data/site';
+import Navigation from './Navigation.astro';
+import MobileNavigation from './MobileNavigation.astro';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+---
+
+<div class="site-header-wrap">
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="/" class="brand-mark" aria-label={`${SITE.name} 首页`}>
+        <svg class="brand-mark__icon" viewBox="0 0 64 64" width="34" height="34" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="hdrLogoBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0F172A" />
+              <stop offset="55%" stop-color="#1E293B" />
+              <stop offset="100%" stop-color="#312E81" />
+            </linearGradient>
+            <linearGradient id="hdrLogoDot" x1="36" y1="12" x2="50" y2="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38BDF8" />
+              <stop offset="100%" stop-color="#8B5CF6" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="18" fill="url(#hdrLogoBg)" />
+          <path d="M17 45V19H24.2L39.8 36.5V19H47V45H39.8L24.2 27.5V45H17Z" fill="#F8FAFC" />
+          <circle cx="44" cy="18" r="5" fill="url(#hdrLogoDot)" />
+        </svg>
+        <span class="brand-mark__text">
+          <span class="brand-mark__name">{SITE.name}</span>
+          <span class="brand-mark__tagline">{SITE.tagline}</span>
+        </span>
+      </a>
+
+      <Navigation currentPath={currentPath} />
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="search-trigger"
+          data-open-search
+          aria-label="打开站内搜索"
+          aria-haspopup="dialog"
+        >
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="6.25" stroke="currentColor" stroke-width="1.75" />
+            <path d="M14 14L18 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
+          <span class="search-trigger__label">搜索</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <a href="/contact/" class="btn btn--primary btn--sm header-contact-btn">联系我们</a>
+
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          data-open-drawer
+          aria-label="打开导航菜单"
+          aria-controls="mobile-drawer"
+          aria-expanded="false"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3 5.5H17M3 10H17M3 14.5H17" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+</div>
+
+<MobileNavigation />

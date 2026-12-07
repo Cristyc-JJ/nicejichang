@@ -1,0 +1,39 @@
+---
+interface FAQEntry {
+  id: string;
+  question: string;
+  answer: string;
+  category?: string;
+}
+
+interface Props {
+  items: FAQEntry[];
+  openFirst?: boolean;
+}
+
+const { items, openFirst = false } = Astro.props;
+---
+
+<div class="faq-list">
+  {items.map((item, index) => (
+    <details class="faq-item" id={item.id} open={openFirst && index === 0}>
+      <summary class="faq-item__summary">
+        <span>
+          {item.category && (
+            <span class="badge" style="margin-right: 0.6rem; vertical-align: middle;">
+              {item.category}
+            </span>
+          )}
+          {item.question}
+        </span>
+        <span class="faq-item__icon" aria-hidden="true">+</span>
+      </summary>
+      <div class="faq-item__body">
+        <p>{item.answer}</p>
+        <a href={`#${item.id}`} class="faq-item__anchor" aria-label={`复制或跳转到问题：${item.question}`}>
+          # 独立问题链接 ({item.id})
+        </a>
+      </div>
+    </details>
+  ))}
+</div>

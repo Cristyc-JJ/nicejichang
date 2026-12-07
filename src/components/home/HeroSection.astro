@@ -1,0 +1,77 @@
+---
+import { SITE } from '@data/site';
+import { AIRPORTS } from '@data/airports';
+import { MEDIA } from '@data/media';
+
+interface Props {
+  reviewCount: number;
+  guideCount: number;
+}
+
+const { reviewCount, guideCount } = Astro.props;
+---
+
+<section class="hero-wrap">
+  <div class="hero-stage">
+    <div class="hero-stage__media" data-parallax="0.14">
+      <img
+        src={MEDIA.heroSkyline.src}
+        alt={MEDIA.heroSkyline.alt}
+        width={MEDIA.heroSkyline.width}
+        height={MEDIA.heroSkyline.height}
+        class="hero-bg-img"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+    <div class="hero-stage__scrim" aria-hidden="true"></div>
+
+    <div class="atmo-particles" aria-hidden="true">
+      <span class="atmo-particle" style="--p-x: 12%; --p-y: 24%; --p-size: 4px; --p-dur: 17s; --p-delay: -2s;"></span>
+      <span class="atmo-particle" style="--p-x: 34%; --p-y: 72%; --p-size: 3px; --p-dur: 22s; --p-delay: -5s;"></span>
+      <span class="atmo-particle" style="--p-x: 68%; --p-y: 20%; --p-size: 5px; --p-dur: 19s; --p-delay: -3s;"></span>
+      <span class="atmo-particle" style="--p-x: 84%; --p-y: 62%; --p-size: 3.5px; --p-dur: 24s; --p-delay: -8s;"></span>
+      <span class="atmo-particle" style="--p-x: 52%; --p-y: 44%; --p-size: 3px; --p-dur: 20s; --p-delay: -1s;"></span>
+    </div>
+
+    <div class="hero-stage__content">
+      <div class="cluster" style="gap: 0.6rem;">
+        <span class="badge badge--glass">✦ {SITE.name} · 沉浸式网络评测博客</span>
+        <span class="badge badge--glass tabular-nums">{AIRPORTS.length} 家机场档案已入库</span>
+      </div>
+
+      <h1 class="hero-stage__title">
+        2026机场推荐与排行榜：<br />
+        <span class="hero-stage__title-grad">12家机场品牌评测、套餐价格与线路对比</span>
+      </h1>
+
+      <p class="hero-stage__desc">
+        穿越云海与数字轨道，发现透明可查的高质量网络服务。整合 12 家机场品牌档案、IPLC/IEPL 专线参数、月付年付套餐价格、专属优惠码与 Clash / Mihomo 客户端教程。
+      </p>
+
+      <form action="/search/" method="get" class="hero-stage__search" role="search">
+        <label for="hero-search-input" class="sr-only">搜索 12 家机场品牌、评测或客户端教程</label>
+        <input
+          id="hero-search-input"
+          name="q"
+          type="search"
+          placeholder="搜索边缘节点、极连云、光年梯、Clash 教程或套餐..."
+        />
+        <button type="submit" class="btn btn--primary btn--sm">探索站内</button>
+      </form>
+
+      <div class="cluster" style="gap: 0.75rem; margin-top: 0.25rem;">
+        <a href="/recommend/" class="btn btn--primary">查看 2026 机场推荐 →</a>
+        <a href="/ranking/" class="btn btn--glass">浏览 TOP 3 排行榜</a>
+      </div>
+
+      <div class="hero-stage__floating-stats" aria-label="快捷栏目入口">
+        <a href="/brands/" class="glass-pill">❖ 12 家品牌档案</a>
+        <a href="/plans/" class="glass-pill">◈ 静态套餐对照</a>
+        <a href="/clients/" class="glass-pill">⌘ 客户端教程 ({guideCount} 篇指南)</a>
+        <a href="/reviews/" class="glass-pill">✦ 深度评测 ({reviewCount} 篇模板)</a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,86 @@
+---
+import { getCollection } from 'astro:content';
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+import ArticleCard from '@components/article/ArticleCard.astro';
+import SectionHeading from '@components/common/SectionHeading.astro';
+import { GUIDE_CATEGORIES } from '@data/categories';
+
+const guides = (await getCollection('guides')).sort((a, b) =>
+  b.data.updatedAt.localeCompare(a.data.updatedAt)
+);
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '网络指南' },
+];
+---
+
+<CategoryLayout
+  title="网络技术与客户端指南"
+  description="面向中文用户的网络基础知识、主流客户端配置规范、DNS 与路由排障以及 AI 服务分流专题。"
+  eyebrow="NETWORK GUIDES"
+  breadcrumbs={breadcrumbs}
+  stats={[
+    { label: '专题分类', value: `${GUIDE_CATEGORIES.length} 大方向` },
+    { label: '示范文档', value: `${guides.length} 篇 (DEMO)` },
+    { label: '排版特性', value: '目录 + 代码块' },
+    { label: '更新维护', value: '长期可扩展' },
+  ]}
+>
+  <!-- Category Navigation & Anchors -->
+  <section class="section section--compact">
+    <div class="container">
+      <div class="between" style="margin-bottom: var(--space-6);">
+        <div class="filter-chips" aria-label="专题快速定位">
+          <a href="#all-guides" class="filter-chip is-active">全部文章</a>
+          <a href="#clients" class="filter-chip">Clash / Mihomo & Windows</a>
+          <a href="#mobile" class="filter-chip">iOS / Android 移动端</a>
+          <a href="#troubleshooting" class="filter-chip">网络排障</a>
+          <a href="#ai" class="filter-chip">AI 服务访问指南</a>
+        </div>
+      </div>
+
+      <div id="all-guides" class="article-list-stack">
+        {guides.map((guide) => (
+          <ArticleCard
+            title={guide.data.title}
+            summary={guide.data.summary}
+            href={`/guides/${guide.id}/`}
+            category={guide.data.category}
+            publishedAt={guide.data.publishedAt}
+            date={guide.data.updatedAt}
+            readingTime={guide.data.readingTime}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Topic Hubs -->
+  <section class="section section--surface" id="clients">
+    <div class="container">
+      <SectionHeading
+        eyebrow="TOPIC DIRECTORY"
+        title="客户端与专题规划矩阵"
+        description="第一阶段已建立完整的专题锚点与内容集合架构，后续可按分类持续扩充实操教程。"
+      />
+
+      <div class="grid grid--3">
+        {GUIDE_CATEGORIES.map((cat, idx) => (
+          <div id={cat.anchor !== 'clients' ? cat.anchor : undefined} class="card">
+            <div class="between">
+              <span class="data-label" style="color: var(--color-accent);">
+                SECTION {String(idx + 1).padStart(2, '0')}
+              </span>
+              <span class="badge">专题就绪</span>
+            </div>
+            <h3 class="h4" style="margin-top: 0.6rem;">{cat.label}</h3>
+            <p style="margin-top: 0.45rem; font-size: var(--text-sm); color: var(--color-text-secondary);">
+              {cat.description}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</CategoryLayout>

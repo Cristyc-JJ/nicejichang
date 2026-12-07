@@ -1,0 +1,77 @@
+---
+interface Props {
+  title?: string;
+  headers: string[];
+  rows: Array<Array<{ text: string; href?: string; badge?: string }>>;
+  searchable?: boolean;
+  sortable?: boolean;
+  caption?: string;
+}
+
+const {
+  title,
+  headers,
+  rows,
+  searchable = true,
+  sortable = true,
+  caption,
+} = Astro.props;
+
+const TABULAR_RE = /TOP|¥|GB|\d{4}/;
+const isTabular = (text: string) => TABULAR_RE.test(text);
+---
+
+<div class="data-table-shell" data-interactive-table>
+  {(title || searchable) && (
+    <div class="data-table-toolbar">
+      <div class="cluster" style="gap: 0.5rem;">
+        {title && <strong style="font-size: var(--text-sm);">{title}</strong>}
+        <span class="caption tabular-nums" data-table-count>共 {rows.length} 条记录</span>
+      </div>
+      {searchable && (
+        <input
+          type="search"
+          class="data-table-search"
+          data-table-search
+          placeholder="输入关键词即时筛选表格..."
+          aria-label="筛选表格内容"
+        />
+      )}
+    </div>
+  )}
+
+  <div class="data-table-wrap">
+    <table class="data-table">
+      {caption && <caption class="sr-only">{caption}</caption>}
+      <thead>
+        <tr>
+          {headers.map((header, colIdx) => (
+            <th scope="col" data-sortable={sortable ? String(colIdx) : undefined}>
+              {header}{sortable ? ' ⇅' : ''}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr data-table-row>
+            {row.map((cell) => (
+              <td class={isTabular(cell.text) ? 'tabular-nums' : undefined}>
+                {cell.href ? (
+                  <a href={cell.href} style="font-weight: 600; color: var(--color-accent-hover);">
+                    {cell.text}
+                  </a>
+                ) : cell.badge ? (
+                  <span class={`badge ${cell.badge}`}>{cell.text}</span>
+                ) : (
+                  cell.text
+                )}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-scroll-hint" aria-hidden="true">← 如遇窄屏可左右滑动表格查看完整列 →</div>
+</div>

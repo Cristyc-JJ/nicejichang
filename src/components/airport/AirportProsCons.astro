@@ -1,0 +1,27 @@
+---
+interface Props {
+  advantages: string[];
+  limitations: string[];
+}
+
+const { advantages, limitations } = Astro.props;
+---
+
+<div class="pros-cons" style="margin-block: 1.25rem;">
+  <div class="pros-cons__box pros-cons__box--pros">
+    <h3 class="h4">已知优势 / 观察亮点</h3>
+    <ul class="pros-cons__list">
+      {advantages.map((item) => (
+        <li>+ {item}</li>
+      ))}
+    </ul>
+  </div>
+  <div class="pros-cons__box pros-cons__box--cons">
+    <h3 class="h4">局限 / 待核实事项</h3>
+    <ul class="pros-cons__list">
+      {limitations.map((item) => (
+        <li>− {item}</li>
+      ))}
+    </ul>
+  </div>
+</div>

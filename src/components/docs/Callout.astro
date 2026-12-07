@@ -1,0 +1,27 @@
+---
+interface Props {
+  type?: 'note' | 'tip' | 'caution' | 'danger';
+  title?: string;
+}
+
+const { type = 'note', title } = Astro.props;
+
+const defaults: Record<string, { label: string; symbol: string }> = {
+  note: { label: 'NOTE · 说明', symbol: 'i' },
+  tip: { label: 'TIP · 建议', symbol: '✓' },
+  caution: { label: 'CAUTION · 注意', symbol: '!' },
+  danger: { label: 'DANGER · 警告', symbol: '✕' },
+};
+
+const meta = defaults[type] ?? defaults.note;
+---
+
+<aside class={`callout callout--${type}`} role="note">
+  <div class="callout__head">
+    <span aria-hidden="true">[{meta.symbol}]</span>
+    <span>{title || meta.label}</span>
+  </div>
+  <div class="callout__body">
+    <slot />
+  </div>
+</aside>

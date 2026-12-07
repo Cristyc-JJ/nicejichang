@@ -1,0 +1,33 @@
+---
+interface Props {
+  headers: string[];
+  rows: Array<Array<string>>;
+  caption?: string;
+}
+
+const { headers, rows, caption } = Astro.props;
+---
+
+<div class="data-table-wrap">
+  <table class="data-table">
+    {caption && <caption class="sr-only">{caption}</caption>}
+    <thead>
+      <tr>
+        {headers.map((header) => (
+          <th scope="col">{header}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          {row.map((cell, idx) => (
+            <td class={idx > 0 && /¥|GB|台|月|年|\d/.test(cell) ? 'tabular-nums' : undefined}>
+              {cell}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

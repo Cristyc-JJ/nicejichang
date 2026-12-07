@@ -1,0 +1,38 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = '编辑部更新简报（占位预留模块）',
+  description = '正式上线后将支持按月推送机场档案变更、线路状态复盘与客户端核心配置更新。当前为前端占位表单，暂不采集真实邮箱。',
+} = Astro.props;
+---
+
+<div class="newsletter-box reveal">
+  <div class="stack-sm">
+    <div class="cluster" style="gap: 0.5rem;">
+      <span class="eyebrow">DISPATCH</span>
+      <span class="badge badge--demo">PLACEHOLDER</span>
+    </div>
+    <h3 class="h4">{title}</h3>
+    <p style="font-size: var(--text-sm); color: var(--color-text-secondary);">{description}</p>
+  </div>
+  <div>
+    <form class="newsletter-box__form" data-newsletter-placeholder>
+      <label for="newsletter-email" class="sr-only">电子邮箱（占位演示）</label>
+      <input
+        id="newsletter-email"
+        type="email"
+        class="newsletter-box__input"
+        placeholder="name@example.com（演示占位）"
+        autocomplete="email"
+      />
+      <button type="submit" class="btn btn--dark">订阅占位</button>
+    </form>
+    <p class="caption" data-newsletter-status style="margin-top: 0.5rem;">
+      阶段一提示：提交不会向任何第三方发送数据。
+    </p>
+  </div>
+</div>

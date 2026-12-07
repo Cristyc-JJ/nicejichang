@@ -1,0 +1,33 @@
+---
+import type { NavSubItem } from '@data/navigation';
+
+interface Props {
+  id: string;
+  title?: string;
+  items: NavSubItem[];
+  currentPath?: string;
+}
+
+const { id, title = '栏目导航', items, currentPath = '' } = Astro.props;
+---
+
+<div class="mega-menu" id={id} role="region" aria-label={title} data-dropdown-panel>
+  <div class="mega-menu__header">{title}</div>
+  <ul class="mega-menu__list">
+    {items.map((sub) => {
+      const active = currentPath && sub.href !== '/' && currentPath.startsWith(sub.href.split('#')[0]);
+      return (
+        <li>
+          <a
+            href={sub.href}
+            class={`mega-menu__link ${active ? 'is-active' : ''}`}
+            aria-current={active ? 'page' : undefined}
+          >
+            <span class="mega-menu__title">{sub.label}</span>
+            <span class="mega-menu__desc">{sub.description}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</div>

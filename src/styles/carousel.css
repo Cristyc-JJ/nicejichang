@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Horizontal Scrollable Carousels (Drag + Touch + Controls)
+   ========================================================================== */
+
+.carousel-section {
+  position: relative;
+}
+
+.carousel-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.carousel-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-pill);
+  background: var(--color-glass-strong);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--duration-fast), background-color var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
+}
+
+.carousel-btn:hover {
+  background: var(--gradient-brand);
+  border-color: transparent;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.carousel-track {
+  display: flex;
+  gap: var(--space-5);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 0.5rem 0.25rem 1.25rem;
+  margin-inline: -0.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(59, 130, 246, 0.35) transparent;
+}
+
+.carousel-track::-webkit-scrollbar { height: 6px; }
+.carousel-track::-webkit-scrollbar-track { background: transparent; }
+.carousel-track::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.32); border-radius: 999px; }
+
+.carousel-slide {
+  flex: 0 0 330px;
+  scroll-snap-align: start;
+}
+
+.carousel-slide--wide {
+  flex: 0 0 380px;
+}

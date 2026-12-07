@@ -1,0 +1,50 @@
+---
+import InteractiveDataTable from '@components/docs/InteractiveDataTable.astro';
+
+const headers = ['客户端名称', '支持平台', '底层内核', '常见协议支持', '定位说明'];
+
+const rows = [
+  [
+    { text: 'Clash Verge Rev' },
+    { text: 'Windows / macOS / Linux' },
+    { text: 'Mihomo (Clash.Meta)' },
+    { text: 'SS / Trojan / VLESS / Hysteria2' },
+    { text: '桌面端主流开源图形客户端' },
+  ],
+  [
+    { text: 'Stash' },
+    { text: 'iOS / macOS' },
+    { text: 'Rule-based Proxy' },
+    { text: 'SS / Trojan / VLESS / Hysteria2' },
+    { text: '兼容 Clash 规则语法的苹果生态客户端' },
+  ],
+  [
+    { text: 'Shadowrocket' },
+    { text: 'iOS / iPadOS' },
+    { text: 'Native iOS' },
+    { text: 'SS / VMess / VLESS / Trojan / Hysteria2' },
+    { text: '轻量级 iOS 常用代理工具' },
+  ],
+  [
+    { text: 'Clash Meta for Android' },
+    { text: 'Android' },
+    { text: 'Mihomo' },
+    { text: 'SS / Trojan / VLESS / Hysteria2' },
+    { text: '安卓端开源 Mihomo 客户端' },
+  ],
+  [
+    { text: 'sing-box' },
+    { text: '全平台 / 路由器' },
+    { text: 'sing-box' },
+    { text: '全现代协议栈' },
+    { text: '高性能新一代通用代理核心' },
+  ],
+];
+---
+
+<InteractiveDataTable
+  title="主流网络客户端兼容性对照表"
+  headers={headers}
+  rows={rows}
+  caption="主流代理客户端平台、内核与协议兼容性对照"
+/>

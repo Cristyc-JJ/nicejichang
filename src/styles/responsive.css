@@ -1,0 +1,103 @@
+/* ==========================================================================
+   Responsive Design Rules (1920px -> 1440px -> 1024px -> 768px -> 390px -> 360px)
+   ========================================================================== */
+
+@media (max-width: 1240px) {
+  .doc-shell {
+    grid-template-columns: var(--doc-sidebar-width) 6px minmax(0, 1fr);
+  }
+  .doc-shell[data-sidebar-collapsed="true"] {
+    grid-template-columns: 0px 0px minmax(0, 1fr);
+  }
+  .doc-toc-aside { display: none; }
+  .doc-mobile-toc { display: block; }
+}
+
+@media (max-width: 1180px) {
+  .main-nav { display: none; }
+  .mobile-menu-btn { display: inline-flex; }
+
+  .ranking-card { grid-template-columns: 60px minmax(0, 1fr) auto; }
+  .ranking-card__specs { grid-column: 1 / -1; border-left: none; border-right: none; border-top: 1px solid var(--color-border); padding: var(--space-4) 0 0; }
+}
+
+@media (max-width: 1024px) {
+  .doc-shell,
+  .doc-shell[data-sidebar-collapsed="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+  .doc-sidebar, .doc-resizer { display: none; }
+  .doc-sidebar[data-mobile-open="true"] {
+    display: block;
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    bottom: 0;
+    width: min(300px, 86vw);
+    max-height: none;
+    z-index: var(--z-drawer);
+    border-radius: 0 22px 22px 0;
+    box-shadow: var(--shadow-lg);
+    opacity: 1;
+    pointer-events: auto;
+    padding: var(--space-5);
+  }
+  .doc-mobile-toc { display: block; }
+  .top3-showcase,
+  .magazine-grid,
+  .page-banner__grid,
+  .article-layout,
+  .cta-band,
+  .newsletter-box,
+  .airport-full-card__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .article-layout__aside { position: static; order: -1; }
+  .grid--3, .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-footer__main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+}
+
+@media (max-width: 768px) {
+  .section { padding-block: var(--space-10); }
+  .section-heading { flex-direction: column; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-6); }
+
+  .grid--2, .grid--3, .grid--4, .pros-cons, .article-prev-next { grid-template-columns: minmax(0, 1fr); }
+
+  .hero-stage { min-height: 480px; border-radius: 26px; }
+  .page-banner { border-radius: 24px; }
+  .site-footer { border-radius: 24px; }
+  .site-footer__main { grid-template-columns: minmax(0, 1fr); }
+
+  .ranking-card { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-5); }
+  .ranking-card__specs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ranking-card__actions { flex-direction: row; width: 100%; }
+  .ranking-card__actions .btn { flex: 1; }
+  .article-list-row,
+  .knowledge-row { flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4) var(--space-5); }
+  .airport-full-card__head,
+  .airport-full-card__body,
+  .airport-full-card__foot { padding-inline: var(--space-4); }
+  .airport-spec-grid { grid-template-columns: minmax(0, 1fr); }
+
+  .header-contact-btn, .search-trigger__label, .search-trigger kbd { display: none; }
+  .search-trigger { padding: 0.45rem 0.65rem; }
+
+  .carousel-slide, .carousel-slide--wide { flex: 0 0 82vw; }
+  .cta-band { padding: var(--space-6); }
+  .newsletter-box__form { flex-direction: column; }
+
+  .bg-orb { animation: none; filter: blur(44px); opacity: 0.55; }
+  .atmo-particle:nth-child(n + 4) { display: none; }
+}
+
+@media (max-width: 480px) {
+  .site-header-wrap { padding: 0.6rem 0.65rem 0.3rem; }
+  .site-header { padding: 0.35rem 0.65rem 0.35rem 0.85rem; }
+  .hero-stage__search { flex-direction: column; align-items: stretch; padding: 0.6rem; }
+  .page-banner__stats, .brand-card__specs, .ranking-card__specs { grid-template-columns: minmax(0, 1fr); }
+  .brand-mark__tagline { display: none; }
+  .step-guide__item { grid-template-columns: minmax(0, 1fr); }
+  .back-to-top { right: 1rem; bottom: 1rem; }
+}

@@ -1,0 +1,75 @@
+---
+import { getCollection } from 'astro:content';
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+import ArticleCard from '@components/article/ArticleCard.astro';
+import SectionHeading from '@components/common/SectionHeading.astro';
+import { AIRPORTS } from '@data/airports';
+
+const reviews = (await getCollection('reviews')).sort((a, b) =>
+  b.data.updatedAt.localeCompare(a.data.updatedAt)
+);
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '深度评测' },
+];
+---
+
+<CategoryLayout
+  title="2026 机场深度评测汇总：12家品牌线路与套餐评测报告"
+  description="集中汇总 Nice 机场 12 家收录品牌的独立深度评测报告，涵盖 IPLC/IEPL 线路架构、月付与年付套餐拆解、协议兼容性、优惠码及适用场景。"
+  eyebrow="IN-DEPTH REVIEWS"
+  breadcrumbs={breadcrumbs}
+  stats={[
+    { label: '正式品牌评测', value: `${AIRPORTS.length} 篇` },
+    { label: '评测结构', value: '12 章节 Answer-First' },
+    { label: '测速伪造', value: '严格禁止' },
+    { label: '商业披露', value: '全站强制' },
+  ]}
+>
+  <section class="section section--compact">
+    <div class="container stack-lg">
+      <SectionHeading
+        eyebrow="12 BRAND REVIEWS"
+        title="12 家机场品牌独立评测文章"
+        description="按 TOP 1 – TOP 12 顺序排列，每篇均包含品牌定位、套餐价格、线路解析、优惠码、FAQ 与横向对比入口。"
+        actionLabel="查看完整排行榜"
+        actionHref="/ranking/"
+      />
+
+      <div class="article-list-stack">
+        {AIRPORTS.map((brand) => (
+          <ArticleCard
+            title={`${brand.name}（${brand.enName}）机场评测：${brand.routes}、套餐价格与优惠码 ${brand.couponCode} 分析`}
+            summary={`${brand.shortDescription} 月付 ${brand.monthlyPrice}，${brand.nodesCount}，支持 ${brand.protocols.join(' / ')}。`}
+            href={`/brands/${brand.slug}/`}
+            category={`TOP ${brand.orderRank} · ${brand.positioning}`}
+            publishedAt="2026-12-01"
+            date={brand.lastUpdated}
+            readingTime="约 6 分钟"
+          />
+        ))}
+      </div>
+
+      <SectionHeading
+        eyebrow="EDITORIAL TEMPLATES"
+        title="结构化评测方法论示范"
+        description="展示 Nice 机场编辑部标准评测框架与参数对比格式。"
+      />
+
+      <div class="article-list-stack">
+        {reviews.map((review) => (
+          <ArticleCard
+            title={review.data.title}
+            summary={review.data.summary}
+            href={`/reviews/${review.id}/`}
+            category={review.data.verdictLabel}
+            publishedAt={review.data.publishedAt}
+            date={review.data.updatedAt}
+            readingTime={review.data.readingTime}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+</CategoryLayout>

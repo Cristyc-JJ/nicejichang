@@ -1,0 +1,28 @@
+---
+interface Props {
+  routes: string;
+  regions: string;
+  supportedClients: string;
+}
+
+const { routes, regions, supportedClients } = Astro.props;
+---
+
+<div class="card" style="margin-block: 1.25rem;">
+  <span class="eyebrow">ROUTE & REGIONS</span>
+  <h3 class="h4" style="margin-top: 0.35rem;">线路架构与节点地区</h3>
+  <div class="grid grid--3" style="margin-top: var(--space-4); gap: var(--space-4);">
+    <div>
+      <div class="spec-cell__label">线路类型</div>
+      <div class="spec-cell__value">{routes}</div>
+    </div>
+    <div>
+      <div class="spec-cell__label">节点地区</div>
+      <div class="spec-cell__value">{regions}</div>
+    </div>
+    <div>
+      <div class="spec-cell__label">支持客户端</div>
+      <div class="spec-cell__value">{supportedClients}</div>
+    </div>
+  </div>
+</div>

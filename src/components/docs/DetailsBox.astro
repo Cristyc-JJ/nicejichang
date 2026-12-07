@@ -1,0 +1,18 @@
+---
+interface Props {
+  title: string;
+  open?: boolean;
+}
+
+const { title, open = false } = Astro.props;
+---
+
+<details class="details-box" open={open}>
+  <summary class="details-box__summary">
+    <span>{title}</span>
+    <span class="caption" aria-hidden="true">展开 / 收起</span>
+  </summary>
+  <div class="details-box__content">
+    <slot />
+  </div>
+</details>

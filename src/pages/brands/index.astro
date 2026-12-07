@@ -1,0 +1,127 @@
+---
+import { getCollection } from 'astro:content';
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+import AirportFullCard from '@components/airport/AirportFullCard.astro';
+import SectionHeading from '@components/common/SectionHeading.astro';
+import { AIRPORTS, TOP_RANKED_AIRPORTS, UNRANKED_AIRPORTS } from '@data/airports';
+
+const demoBrands = (await getCollection('brands')).sort((a, b) => a.data.rank - b.data.rank);
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '品牌档案' },
+];
+---
+
+<CategoryLayout
+  title="12家机场品牌档案：线路、套餐、优惠码与使用指南"
+  description="完整收录边缘节点、极连云、光年梯、速界、快狸、可信云等12家机场品牌的官方Logo、IPLC/IEPL线路架构、月付年付套餐价格与专属优惠码。"
+  eyebrow="AIRPORT BRAND DATABASE"
+  breadcrumbs={breadcrumbs}
+  stats={[
+    { label: '收录品牌', value: `${AIRPORTS.length} 家` },
+    { label: '核心主推', value: `TOP ${TOP_RANKED_AIRPORTS.length}` },
+    { label: '专属优惠码', value: '12 / 12 可用' },
+    { label: '数据展示', value: '完整纵向卡片' },
+  ]}
+>
+  <section class="section section--compact">
+    <div class="container">
+      <div class="filter-bar">
+        <div class="filter-chips" role="group" aria-label="按梯队筛选品牌">
+          <button type="button" class="filter-chip" data-brand-filter="all" aria-pressed="true">
+            全部 12 家品牌
+          </button>
+          <button type="button" class="filter-chip" data-brand-filter="top3" aria-pressed="false">
+            TOP 3 核心梯队 ({TOP_RANKED_AIRPORTS.length})
+          </button>
+          <button type="button" class="filter-chip" data-brand-filter="pending" aria-pressed="false">
+            其余收录品牌 ({UNRANKED_AIRPORTS.length})
+          </button>
+        </div>
+
+        <div style="min-width: min(320px, 100%);">
+          <label for="brand-search-input" class="sr-only">筛选品牌名称或线路</label>
+          <input
+            id="brand-search-input"
+            type="search"
+            class="newsletter-box__input"
+            style="width: 100%;"
+            placeholder="搜索品牌名称、IPLC、IEPL、VLESS 或优惠码..."
+          />
+        </div>
+      </div>
+
+      <div class="airport-full-list" id="brand-grid">
+        {AIRPORTS.map((brand) => (
+          <div
+            data-brand-card
+            data-tier={brand.ranking ? 'top3' : 'pending'}
+            data-search-text={`${brand.name} ${brand.enName} ${brand.brandCode} ${brand.routes} ${brand.protocols.join(' ')} ${brand.couponCode} ${brand.shortDescription}`.toLowerCase()}
+          >
+            <AirportFullCard brand={brand} />
+          </div>
+        ))}
+      </div>
+
+      <p id="brand-empty-state" class="caption" style="display: none; padding: 2rem 0; text-align: center;">
+        当前筛选条件下暂无匹配品牌，请尝试切换分类或清空搜索词。
+      </p>
+    </div>
+  </section>
+
+  {demoBrands.length > 0 && (
+    <section class="section section--compact">
+      <div class="container">
+        <SectionHeading eyebrow="TEMPLATE ARCHIVE" title="历史模板档案（兼容保留）" />
+        <div class="article-list-stack">
+          {demoBrands.map((b) => (
+            <a href={`/brands/${b.id}/`} class="knowledge-row">
+              <div>
+                <div class="cluster" style="gap: 0.45rem;">
+                  <span class="badge">{b.data.category}</span>
+                  <strong>{b.data.name}</strong>
+                </div>
+                <p class="caption" style="margin-top: 0.35rem;">{b.data.summary}</p>
+              </div>
+              <span class="btn btn--secondary btn--sm">查看 →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</CategoryLayout>
+
+<script is:inline>
+  (() => {
+    const chips = document.querySelectorAll('[data-brand-filter]');
+    const input = document.getElementById('brand-search-input');
+    const cards = document.querySelectorAll('[data-brand-card]');
+    const emptyEl = document.getElementById('brand-empty-state');
+    let activeTier = 'all';
+
+    function applyFilter() {
+      const q = (input?.value || '').trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const tier = card.getAttribute('data-tier') || '';
+        const text = card.getAttribute('data-search-text') || '';
+        const show = (activeTier === 'all' || tier === activeTier) && (!q || text.includes(q));
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      if (emptyEl) emptyEl.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeTier = chip.getAttribute('data-brand-filter') || 'all';
+        chips.forEach((c) => c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'));
+        applyFilter();
+      });
+    });
+
+    input?.addEventListener('input', applyFilter);
+  })();
+</script>

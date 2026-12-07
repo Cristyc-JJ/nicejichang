@@ -1,0 +1,365 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BrandLayout from '@layouts/BrandLayout.astro';
+import AirportRankingBadge from '@components/airport/AirportRankingBadge.astro';
+import AirportAffiliateCTA from '@components/airport/AirportAffiliateCTA.astro';
+import AirportPriceTable from '@components/airport/AirportPriceTable.astro';
+import AirportProsCons from '@components/airport/AirportProsCons.astro';
+import AirportRoutePanel from '@components/airport/AirportRoutePanel.astro';
+import AirportFAQ from '@components/airport/AirportFAQ.astro';
+import AirportUpdateNotice from '@components/airport/AirportUpdateNotice.astro';
+import AirportReviewSummary from '@components/airport/AirportReviewSummary.astro';
+import BrandLogo from '@components/airport/BrandLogo.astro';
+import PriceCard from '@components/pricing/PriceCard.astro';
+import DataTable from '@components/common/DataTable.astro';
+import FAQAccordion from '@components/common/FAQAccordion.astro';
+import { AIRPORTS, getAirportPlans, type AirportBrand } from '@data/airports';
+import { SITE } from '@data/site';
+import { buildArticleSchema, buildFAQSchema } from '@utils/seo';
+
+type BrandPageProps =
+  | { kind: 'airport'; airport: AirportBrand; brandIdx: number }
+  | { kind: 'demo'; demo: CollectionEntry<'brands'> };
+
+export async function getStaticPaths() {
+  const demoBrands = await getCollection('brands');
+
+  const airportPaths = AIRPORTS.map((airport, brandIdx) => ({
+    params: { slug: airport.slug },
+    props: { kind: 'airport', airport, brandIdx } as BrandPageProps,
+  }));
+
+  const demoPaths = demoBrands.map((demo) => ({
+    params: { slug: demo.id },
+    props: { kind: 'demo', demo } as BrandPageProps,
+  }));
+
+  return [...airportPaths, ...demoPaths];
+}
+
+const props = Astro.props as BrandPageProps;
+const isAirport = props.kind === 'airport';
+const airport = isAirport ? props.airport : null;
+const demo = !isAirport ? props.demo : null;
+const renderedDemo = demo ? await render(demo) : null;
+const DemoContent = renderedDemo?.Content;
+
+const routeShort = airport ? airport.routes.split('（')[0] : '';
+const pageTitle = airport
+  ? `${airport.name}机场评测：${routeShort}、套餐价格与优惠码${airport.couponCode}分析`
+  : `${demo!.data.name} 品牌档案`;
+const pageDesc = airport
+  ? `${airport.name}（${airport.enName}）深度评测与套餐指南：${routeShort}、${airport.nodesCount}、月付${airport.monthlyPrice}，附优惠码 ${airport.couponCode}、客户端支持与选购建议。`
+  : demo!.data.summary;
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '品牌档案', href: '/brands/' },
+  { label: airport ? airport.name : demo!.data.name },
+];
+
+const relatedAirports = airport
+  ? AIRPORTS.filter((a) => a.slug !== airport.slug).slice(0, 4)
+  : AIRPORTS.slice(0, 4);
+
+const brandPlans = airport ? getAirportPlans(airport.slug) : [];
+
+const effectiveFaqs = airport
+  ? airport.faqs.length > 0
+    ? airport.faqs
+    : [
+        {
+          id: `${airport.slug}-coupon`,
+          question: `${airport.name} 下单时如何使用优惠码 ${airport.couponCode}？`,
+          answer: `通过官网注册进入结算页后，在优惠码输入框填写 ${airport.couponCode} 并验证，系统将按当前活动规则自动扣减折扣。`,
+        },
+        {
+          id: `${airport.slug}-clients`,
+          question: `${airport.name} 支持哪些代理协议与客户端？`,
+          answer: `支持 ${airport.protocols.join(' / ')} 协议，兼容 ${airport.supportedClients}。`,
+        },
+      ]
+  : demo!.data.faqs;
+
+const faqSchema = effectiveFaqs.length ? buildFAQSchema(effectiveFaqs) : null;
+const blogPostingSchema = airport
+  ? buildArticleSchema({
+      type: 'BlogPosting',
+      title: pageTitle,
+      description: pageDesc,
+      url: new URL(`/brands/${airport.slug}/`, SITE.url).toString(),
+      publishedAt: airport.lastUpdated,
+      updatedAt: airport.lastUpdated,
+      author: 'Nice 机场编辑团队',
+    })
+  : null;
+
+const basicRows = airport
+  ? [
+      ['中文 / 英文名称', `${airport.name}（${airport.enName}） · ${airport.brandCode}`],
+      ['核心定位', airport.positioning],
+      ['月付起步', airport.monthlyPrice],
+      ...(airport.quarterlyPrice ? [['季付参考', airport.quarterlyPrice]] : []),
+      ...(airport.semiAnnualPrice ? [['半年付参考', airport.semiAnnualPrice]] : []),
+      ...(airport.yearlyPrice ? [['年付参考', airport.yearlyPrice]] : []),
+      ...(airport.oneTimeSummary ? [['一次性流量包', airport.oneTimeSummary]] : []),
+      ...(airport.multiplier ? [['流量倍率', airport.multiplier]] : []),
+      ['线路架构', airport.routes],
+      ['节点规模', airport.nodesCount],
+      ['支持协议', airport.protocols.join(' / ')],
+      ['设备支持', airport.devices],
+      ['专属优惠码', `${airport.couponCode}（${airport.couponSummary}）`],
+    ]
+  : [];
+---
+
+{airport ? (
+  <BrandLayout title={pageTitle} description={pageDesc} breadcrumbs={breadcrumbs} schemas={[blogPostingSchema, faqSchema]}>
+    <div slot="hero" style="margin-top: var(--space-5);">
+      <div class="page-banner__grid">
+        <div>
+          <div class="cluster" style="gap: 0.9rem; align-items: center;">
+            <BrandLogo
+              src={airport.logo.src}
+              name={airport.name}
+              monogram={airport.logo.monogram}
+              accentColor={airport.logo.accentColor}
+              href={`/brands/${airport.slug}/`}
+              size="lg"
+            />
+            <div>
+              <div class="cluster" style="gap: 0.45rem;">
+                <AirportRankingBadge ranking={airport.ranking} identity={airport.recommendationIdentity} />
+                <span class="badge badge--glass tabular-nums">{airport.brandCode}</span>
+                <span class="badge badge--glass tabular-nums">优惠码 {airport.couponCode}</span>
+              </div>
+              <h1 class="page-banner__title" style="margin-top: 0.35rem; font-size: var(--text-3xl);">
+                {airport.name}机场评测：{routeShort}、套餐价格与优惠码分析
+              </h1>
+            </div>
+          </div>
+          <p class="page-banner__desc">{airport.shortDescription}</p>
+          <div class="cluster" style="margin-top: var(--space-5);">
+            <a href={airport.affiliateUrl} target="_blank" rel="noopener noreferrer nofollow sponsored" class="btn btn--primary">
+              前往 {airport.name} 官网注册 ↗
+            </a>
+            <a href="#s03-plans" class="btn btn--glass">查看完整套餐表</a>
+            <a href="/compare/" class="btn btn--glass">加入 12 家横向对比</a>
+          </div>
+        </div>
+
+        <div class="page-banner__stats">
+          <div>
+            <div class="data-label" style="color: rgba(203,213,225,0.78);">月付参考</div>
+            <div class="tabular-nums" style="margin-top: 0.25rem; font-weight: 750; color: #FFFFFF;">{airport.monthlyPrice}</div>
+          </div>
+          <div>
+            <div class="data-label" style="color: rgba(203,213,225,0.78);">节点规模</div>
+            <div class="tabular-nums" style="margin-top: 0.25rem; font-weight: 750; color: #FFFFFF;">{airport.nodesCount}</div>
+          </div>
+          <div>
+            <div class="data-label" style="color: rgba(203,213,225,0.78);">线路架构</div>
+            <div style="margin-top: 0.25rem; font-weight: 650; color: #FFFFFF;">{routeShort}</div>
+          </div>
+          <div>
+            <div class="data-label" style="color: rgba(203,213,225,0.78);">专属优惠码</div>
+            <div class="tabular-nums" style="margin-top: 0.25rem; font-weight: 750; color: #7DD3FC;">{airport.couponCode}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section section--compact">
+      <div class="container">
+        <div class="article-layout">
+          <article class="article-layout__main stack-lg">
+            <!-- Answer-First Editorial Conclusion -->
+            <div class="callout callout--tip" role="note">
+              <div class="callout__head"><span>[ANSWER-FIRST · 简明结论]</span></div>
+              <div class="callout__body">
+                <p>
+                  <strong>{airport.name}（{airport.enName}）</strong>采用 <strong>{airport.routes}</strong>，覆盖 <strong>{airport.nodesCount}</strong>，月付起步 <strong>{airport.monthlyPrice}</strong>{airport.yearlyPrice ? `（另有年付 ${airport.yearlyPrice}）` : ''}，结账使用优惠码 <strong class="tabular-nums">{airport.couponCode}</strong> 可享专属折扣。适合 {airport.scenarios[0]}。
+                </p>
+              </div>
+            </div>
+
+            <AirportUpdateNotice lastUpdated={airport.lastUpdated} positioning={airport.positioning} />
+
+            <div class="article-paper">
+              <div class="prose" style="max-width: 100%;">
+                <h2 id="s01-intro">品牌基本介绍</h2>
+                <p>{airport.introduction}</p>
+                <div class="cluster" style="margin-top: var(--space-4); gap: 0.5rem;">
+                  {airport.features.map((f) => (
+                    <span class="badge badge--accent">✓ {f}</span>
+                  ))}
+                </div>
+                <DataTable headers={['核心参数', `${airport.name} 资料`]} rows={basicRows} caption={`${airport.name} 基础参数`} />
+
+                <h2 id="s02-routes">线路架构与节点特点</h2>
+                <p>
+                  {airport.name} 核心采用 <strong>{airport.routes}</strong>，节点总量达 <strong>{airport.nodesCount}</strong>，主要覆盖 {airport.regions}。若你想深入了解不同跨境专线与公网中转在晚高峰丢包率与延迟上的差异，可进一步查阅本站的 <a href="/network/">IPLC / IEPL / CN2 GIA 网络线路百科</a>。
+                </p>
+                <AirportRoutePanel routes={airport.routes} regions={airport.regions} supportedClients={airport.supportedClients} />
+
+                <h2 id="s03-plans">机场套餐价格详解</h2>
+                <p>
+                  下表严格按 <strong>月付 → 季付 → 半年付 → 年付 → 一次性</strong> 分列展示 {airport.name} 的 {brandPlans.length} 档核心套餐，绝不将年付折合月均价冒充月付价格。也可前往 <a href="/plans/">全站套餐价格中心</a> 横向浏览 12 家机场的 32 档价目。
+                </p>
+                <AirportPriceTable brand={airport.slug} />
+
+                <h2 id="s04-cycle">月付、年付与一次性套餐对比</h2>
+                <p>
+                  <strong>计费周期覆盖：</strong>{airport.paymentPeriod}。首次体验 {airport.name} 建议优先选择月付起步档（{airport.monthlyPrice}），实测本地电信、联通或移动宽带在晚高峰（20:00–23:00）的真实延迟与流媒体/AI 连通性后再决定是否长续。{airport.yearlyPrice ? ` 若已确认长期主力需求，其年付方案（${airport.yearlyPrice}）可有效压低单月开销。` : ''}{airport.oneTimeSummary ? ` 对于低频备用用户，一次性不限时流量包（${airport.oneTimeSummary}）无需按月清零，弹性更高。` : ''} 更多横向对比请见 <a href="/compare/">12 家机场品牌横向对比中心</a>。
+                </p>
+
+                <h2 id="s05-multiplier">流量倍率与真实可用流量</h2>
+                <p>
+                  <strong>流量范围：</strong>{airport.traffic}。{airport.multiplier ? `当前流量倍率为 ${airport.multiplier}，使用 1GB 仅按 1 倍扣除，核算成本直观透明。` : '具体各节点倍率请以客户端导入后的节点名称标注为准。'} 关于单 GB 有效成本与高倍率节点的计算方式，详见 <a href="/knowledge/#billing">网络知识库 · 流量倍率与成本计算</a>。
+                </p>
+
+                <h2 id="s06-clients">支持的客户端和协议</h2>
+                <p>
+                  {airport.name} 支持 <strong>{airport.protocols.join(' / ')}</strong> 协议，设备策略为 <strong>{airport.devices}</strong>，全面兼容 <strong>{airport.supportedClients}</strong>。桌面端推荐搭配 <a href="/clients/">Clash Verge Rev（Mihomo 内核）使用教程</a>，若想了解各协议传输层与抗干扰差异可阅读 <a href="/knowledge/#protocols">八大主流代理协议百科</a>。
+                </p>
+
+                <h2 id="s07-users">适合哪些用户</h2>
+                <ul>
+                  {airport.scenarios.map((sc) => (
+                    <li>{sc}</li>
+                  ))}
+                </ul>
+
+                <h2 id="s08-proscons">品牌优势与需要注意的地方</h2>
+                <AirportProsCons advantages={airport.advantages} limitations={airport.limitations} />
+
+                <h2 id="s09-coupon">优惠码和注册流程</h2>
+                <div class="coupon-pill-box" style="margin-block: 1rem;">
+                  <span class="caption">专属优惠码</span>
+                  <code class="coupon-pill-box__code tabular-nums">{airport.couponCode}</code>
+                  <button type="button" class="btn btn--secondary btn--sm" data-copy-coupon={airport.couponCode}>
+                    一键复制优惠码
+                  </button>
+                </div>
+                <ol>
+                  <li>点击下方官方注册按钮进入 {airport.name} 官网并完成邮箱注册。</li>
+                  <li>选择适合自身月度流量需求的档位，在结账页输入优惠码 <code>{airport.couponCode}</code> 并点击验证折扣（{airport.couponSummary}）。</li>
+                  <li>支付完成后在用户中心复制对应客户端格式的订阅链接，导入 <a href="/clients/">Clash Verge Rev / Shadowrocket</a> 即可使用。</li>
+                </ol>
+
+                <h2 id="s10-notes">购买前注意事项</h2>
+                <ul>
+                  {airport.buyingNotes.map((note) => (
+                    <li>{note}</li>
+                  ))}
+                  <li>如导入订阅后遇到节点超时、DNS 异常或晚高峰波动，可对照 <a href="/fix/">网络故障排查中心</a> 逐步排查本地时钟与规则设置。</li>
+                </ul>
+
+                <h2 id="s11-faq">常见问题</h2>
+                <AirportFAQ items={airport.faqs} brandName={airport.name} couponCode={airport.couponCode} />
+
+                <h2 id="s12-summary">总结与品牌入口</h2>
+                <AirportReviewSummary
+                  brandName={airport.name}
+                  positioning={airport.positioning}
+                  summary={airport.introduction}
+                  lastUpdated={airport.lastUpdated}
+                />
+                <AirportAffiliateCTA brand={airport.slug} />
+              </div>
+            </div>
+          </article>
+
+          <aside class="article-layout__aside">
+            <nav class="toc-box" aria-label="品牌评测目录">
+              <div class="toc-box__title">CONTENTS · 本文目录</div>
+              <ul class="toc-list">
+                <li><a href="#s01-intro" class="toc-link">品牌基本介绍</a></li>
+                <li><a href="#s02-routes" class="toc-link">线路架构与节点特点</a></li>
+                <li><a href="#s03-plans" class="toc-link">机场套餐价格详解</a></li>
+                <li><a href="#s04-cycle" class="toc-link">月付/年付/一次性对比</a></li>
+                <li><a href="#s05-multiplier" class="toc-link">流量倍率与可用流量</a></li>
+                <li><a href="#s06-clients" class="toc-link">支持客户端与协议</a></li>
+                <li><a href="#s07-users" class="toc-link">适合哪些用户</a></li>
+                <li><a href="#s08-proscons" class="toc-link">优势与注意事项</a></li>
+                <li><a href="#s09-coupon" class="toc-link">优惠码与注册流程</a></li>
+                <li><a href="#s11-faq" class="toc-link">常见问题</a></li>
+                <li><a href="#s12-summary" class="toc-link">总结与官方入口</a></li>
+              </ul>
+            </nav>
+
+            <div class="card">
+              <span class="data-label">OFFICIAL ENTRY</span>
+              <div style="margin-top: var(--space-3);">
+                <AirportAffiliateCTA brand={airport.slug} compact={true} />
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--compact">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-heading__left">
+            <span class="eyebrow">RELATED BRANDS</span>
+            <h2 class="section-heading__title">其他收录机场品牌</h2>
+          </div>
+          <a href="/brands/" class="btn btn--secondary btn--sm">全部 12 家品牌 →</a>
+        </div>
+        <div class="grid grid--4">
+          {relatedAirports.map((item) => (
+            <div class="card card--interactive">
+              <div class="cluster" style="gap: 0.65rem;">
+                <BrandLogo src={item.logo.src} name={item.name} monogram={item.logo.monogram} accentColor={item.logo.accentColor} href={`/brands/${item.slug}/`} size="sm" />
+                <div>
+                  <a href={`/brands/${item.slug}/`} style="font-weight: 700;">{item.name}</a>
+                  <div class="caption tabular-nums">{item.monthlyPrice}</div>
+                </div>
+              </div>
+              <p class="caption" style="margin-top: 0.6rem;">{item.positioning}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </BrandLayout>
+) : (
+  <BrandLayout title={pageTitle} description={pageDesc} breadcrumbs={breadcrumbs} schemas={[faqSchema]}>
+    <div slot="hero" style="margin-top: var(--space-5);">
+      <div class="cluster" style="gap: 0.65rem;">
+        <span class="badge badge--glass">{demo!.data.category}</span>
+      </div>
+      <h1 class="page-banner__title" style="margin-top: 0.5rem;">{demo!.data.name}</h1>
+      <p class="page-banner__desc">{demo!.data.summary}</p>
+    </div>
+
+    <section class="section section--compact">
+      <div class="container stack-lg">
+        <div class="grid grid--3">
+          {demo!.data.plans.map((plan) => (
+            <PriceCard
+              name={plan.name}
+              price={plan.price}
+              cycle={plan.cycle}
+              traffic={plan.traffic}
+              devices={plan.devices}
+              features={plan.features}
+              highlighted={plan.highlighted}
+              isDemo={true}
+            />
+          ))}
+        </div>
+        {DemoContent && (
+          <div class="article-paper">
+            <div class="prose">
+              <DemoContent />
+            </div>
+          </div>
+        )}
+        {demo!.data.faqs.length > 0 && <FAQAccordion items={demo!.data.faqs} openFirst={true} />}
+      </div>
+    </section>
+  </BrandLayout>
+)}

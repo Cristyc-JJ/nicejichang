@@ -1,0 +1,42 @@
+---
+interface Props {
+  title: string;
+  summary: string;
+  href: string;
+  category: string;
+  date: string;
+  publishedAt?: string;
+  readingTime?: string;
+  isDemo?: boolean;
+}
+
+const {
+  title,
+  summary,
+  href,
+  category,
+  date,
+  publishedAt,
+  readingTime,
+} = Astro.props;
+---
+
+<article class="article-list-row reveal">
+  <div class="article-list-row__main">
+    <div class="cluster" style="gap: 0.5rem;">
+      <span class="badge badge--accent">{category}</span>
+      {publishedAt && <span class="caption tabular-nums">发布：{publishedAt}</span>}
+      <span class="caption tabular-nums">更新：{date}</span>
+      {readingTime && <span class="caption">阅读约 {readingTime}</span>}
+    </div>
+    <h3 class="h4" style="margin-top: 0.45rem;">
+      <a href={href}>{title}</a>
+    </h3>
+    <p style="margin-top: 0.4rem; font-size: var(--text-sm); color: var(--color-text-secondary); line-height: var(--leading-relaxed);">
+      {summary}
+    </p>
+  </div>
+  <div class="article-list-row__action">
+    <a href={href} class="btn btn--secondary btn--sm">阅读全文 →</a>
+  </div>
+</article>

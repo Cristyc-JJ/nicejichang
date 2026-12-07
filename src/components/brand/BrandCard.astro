@@ -1,0 +1,76 @@
+---
+interface Props {
+  slug: string;
+  name: string;
+  code: string;
+  category: string;
+  summary: string;
+  priceDisplay: string;
+  trafficDisplay: string;
+  routeType: string;
+  protocols: string[];
+  isDemo?: boolean;
+}
+
+const {
+  slug,
+  name,
+  code,
+  category,
+  summary,
+  priceDisplay,
+  trafficDisplay,
+  routeType,
+  protocols,
+  isDemo = true,
+} = Astro.props;
+---
+
+<article class="brand-card reveal" data-brand-card data-category={category} data-search-text={`${name} ${category} ${routeType} ${protocols.join(' ')}`.toLowerCase()}>
+  <div class="stack-md">
+    <div class="between" style="align-items: flex-start;">
+      <div class="cluster" style="gap: 0.85rem; align-items: center;">
+        <div class="brand-monogram" aria-hidden="true">{code}</div>
+        <div>
+          <h3 class="h4">
+            <a href={`/brands/${slug}/`} style="transition: color 140ms;">{name}</a>
+          </h3>
+          <div class="cluster" style="gap: 0.4rem; margin-top: 0.3rem;">
+            <span class="badge">{category}</span>
+            {isDemo && <span class="badge badge--demo">DEMO</span>}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p style="font-size: var(--text-sm); color: var(--color-text-secondary);">{summary}</p>
+
+    <div class="brand-card__specs">
+      <div>
+        <div class="spec-cell__label">参考价格</div>
+        <div class="spec-cell__value tabular-nums">{priceDisplay}</div>
+      </div>
+      <div>
+        <div class="spec-cell__label">流量规格</div>
+        <div class="spec-cell__value tabular-nums">{trafficDisplay}</div>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <div class="spec-cell__label">线路架构</div>
+        <div class="spec-cell__value">{routeType}</div>
+      </div>
+    </div>
+
+    <div class="cluster" style="gap: 0.35rem;">
+      {protocols.map((protocol) => (
+        <span class="badge" style="font-family: var(--font-mono); font-size: 0.6875rem;">
+          {protocol}
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <div class="between" style="padding-top: var(--space-4); border-top: 1px solid var(--color-border);">
+    <a href={`/brands/${slug}/`} class="btn btn--dark btn--sm">查看品牌档案</a>
+    <a href="/plans/" class="btn btn--ghost btn--sm">套餐对照 →</a>
+  </div>
+</article>

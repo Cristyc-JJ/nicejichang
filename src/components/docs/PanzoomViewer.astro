@@ -1,0 +1,22 @@
+---
+interface Props {
+  title: string;
+  caption?: string;
+}
+
+const { title, caption } = Astro.props;
+---
+
+<figure class="panzoom-card" data-panzoom-container>
+  <div class="panzoom-card__bar">
+    <span><strong>{title}</strong>{caption ? ` · ${caption}` : ''}</span>
+    <button type="button" class="btn btn--secondary btn--sm" data-panzoom-open>
+      放大查看 / Panzoom
+    </button>
+  </div>
+  <div class="panzoom-card__stage" data-panzoom-open title="点击放大并支持滚轮缩放与拖拽">
+    <div data-panzoom-source>
+      <slot />
+    </div>
+  </div>
+</figure>

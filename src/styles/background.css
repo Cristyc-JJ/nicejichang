@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Global Continuous Background System (Phase 05)
+   One seamless atmospheric sky/cloud-sea canvas from Header to Footer.
+   No alternating section color-band breaks.
+   ========================================================================== */
+
+body {
+  background-color: #EDF2FA;
+  position: relative;
+}
+
+.global-canvas-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(180deg, #E8EFFB 0%, #EFF4FC 42%, #EAF0FA 100%);
+}
+
+.global-canvas-bg__img {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  opacity: 0.24;
+  filter: saturate(1.08) brightness(1.06);
+  transform: scale(1.02);
+}
+
+.global-canvas-bg__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 12% 6%, rgba(59, 130, 246, 0.14), transparent 58%),
+    radial-gradient(ellipse 75% 48% at 90% 10%, rgba(139, 92, 246, 0.14), transparent 56%),
+    radial-gradient(ellipse 65% 45% at 50% 82%, rgba(56, 189, 248, 0.1), transparent 62%),
+    linear-gradient(180deg, rgba(244, 247, 253, 0.68) 0%, rgba(243, 246, 252, 0.78) 45%, rgba(236, 242, 251, 0.84) 100%);
+}
+
+/* Soft Breathing Ambient Orbs */
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(78px);
+  pointer-events: none;
+  z-index: 0;
+  animation: orbBreath 20s ease-in-out infinite alternate;
+}
+
+.bg-orb--azure {
+  width: 520px;
+  height: 400px;
+  top: -120px;
+  left: -80px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, transparent 70%);
+}
+
+.bg-orb--violet {
+  width: 540px;
+  height: 420px;
+  bottom: -140px;
+  right: -60px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, transparent 70%);
+  animation-delay: -6s;
+  animation-duration: 24s;
+}
+
+/* Subtle Floating Particles */
+.atmo-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.atmo-particle {
+  position: absolute;
+  width: var(--p-size, 4px);
+  height: var(--p-size, 4px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+  left: var(--p-x, 20%);
+  top: var(--p-y, 30%);
+  opacity: 0.45;
+  animation: particleDrift var(--p-dur, 18s) ease-in-out var(--p-delay, 0s) infinite alternate;
+}
+
+@keyframes orbBreath {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.68; }
+  100% { transform: translate3d(18px, -14px, 0) scale(1.08); opacity: 1; }
+}
+
+@keyframes particleDrift {
+  0% { transform: translate3d(0, 0, 0); opacity: 0.25; }
+  50% { opacity: 0.75; }
+  100% { transform: translate3d(14px, -24px, 0); opacity: 0.3; }
+}

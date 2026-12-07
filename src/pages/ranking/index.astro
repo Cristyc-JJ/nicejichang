@@ -1,0 +1,89 @@
+---
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+import AirportFullCard from '@components/airport/AirportFullCard.astro';
+import AirportComparison from '@components/airport/AirportComparison.astro';
+import SectionHeading from '@components/common/SectionHeading.astro';
+import FAQAccordion from '@components/common/FAQAccordion.astro';
+import { AIRPORTS, AFFILIATE_DISCLOSURE_TEXT } from '@data/airports';
+import { buildFAQSchema, buildItemListSchema } from '@utils/seo';
+
+const rankingFaqs = [
+  {
+    id: 'ranking-order',
+    category: '榜单说明',
+    question: 'TOP 1–TOP 12 展示顺序与商业推广是什么关系？',
+    answer:
+      '本站部分链接包含商业推广关系。边缘节点（TOP 1）、极连云（TOP 2）、光年梯（TOP 3）为重点推荐展示位，推荐展示顺序与客观性能排名不是同一概念，读者可结合下方 12 家完整信息卡片与横向对比表按需选择。',
+  },
+  {
+    id: 'ranking-monthly',
+    category: '选购建议',
+    question: '新手建议先选月付还是年付？',
+    answer:
+      '建议首次先选购 1 个月基础档测试本地电信/联通/移动宽带在晚高峰（20:00–23:00）的实际延迟与丢包表现，满意后再考虑叠加长周期折扣。',
+  },
+];
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '机场排行榜' },
+];
+
+const itemListSchema = buildItemListSchema({
+  name: '2026 机场排行榜 TOP 1–TOP 12',
+  description: 'Nice 机场 12 家收录品牌完整纵向排行：边缘节点、极连云、光年梯至神行加速。',
+  items: AIRPORTS.map((b) => ({
+    name: `${b.name} (${b.enName})`,
+    url: `/brands/${b.slug}/`,
+    position: b.orderRank,
+  })),
+});
+---
+
+<CategoryLayout
+  title="2026机场排行榜：12家机场推荐与套餐价格对比"
+  description="2026年12月机场排行榜完整汇总12家机场品牌的月付、年付、一次性套餐价格、IPLC/IEPL专线架构、节点数量、支持协议与专属优惠码。"
+  eyebrow="AIRPORT RANKING TOP 1–12"
+  breadcrumbs={breadcrumbs}
+  stats={[
+    { label: '排行覆盖', value: 'TOP 1 – TOP 12' },
+    { label: '品牌总数', value: `${AIRPORTS.length} 家` },
+    { label: '专属优惠码', value: '12 / 12 一键复制' },
+    { label: '协议覆盖', value: 'SS/Trojan/VLESS/H2' },
+  ]}
+  schemas={[itemListSchema, buildFAQSchema(rankingFaqs)]}
+>
+  <section class="section section--compact">
+    <div class="container">
+      <SectionHeading
+        eyebrow="VERTICAL RANKING"
+        title="TOP 1 – TOP 12 完整纵向榜单"
+        description="每家机场独占一行完整呈现购买决策价目与技术规格，支持一键复制优惠码。"
+      />
+
+      <div class="airport-full-list">
+        {AIRPORTS.map((brand) => (
+          <AirportFullCard brand={brand} />
+        ))}
+      </div>
+
+      <div class="affiliate-disclosure-note" style="margin-top: var(--space-5);">
+        <strong>商业推广披露：</strong>{AFFILIATE_DISCLOSURE_TEXT}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--compact">
+    <div class="container">
+      <SectionHeading eyebrow="COMPARISON MATRIX" title="12 家机场品牌核心参数横向对比表" description="支持实时关键词筛选与点击列标题排序。" />
+      <AirportComparison />
+    </div>
+  </section>
+
+  <section class="section section--compact">
+    <div class="container container--narrow">
+      <SectionHeading eyebrow="RANKING FAQ" title="排行榜常见问题" />
+      <FAQAccordion items={rankingFaqs} openFirst={true} />
+    </div>
+  </section>
+</CategoryLayout>

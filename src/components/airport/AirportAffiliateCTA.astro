@@ -1,0 +1,89 @@
+---
+import { getAirportBySlug, AFFILIATE_DISCLOSURE_TEXT } from '@data/airports';
+import AirportRankingBadge from './AirportRankingBadge.astro';
+import BrandLogo from './BrandLogo.astro';
+
+interface Props {
+  brand: string;
+  compact?: boolean;
+  label?: string;
+}
+
+const { brand, compact = false, label } = Astro.props;
+const airport = getAirportBySlug(brand);
+
+if (!airport) {
+  throw new Error(`[AirportAffiliateCTA] 未找到品牌 slug: ${brand}`);
+}
+
+const buttonText = label || `前往 ${airport.name} 官网注册`;
+---
+
+{compact ? (
+  <div class="stack-sm" style="gap: 0.45rem;">
+    <a
+      href={airport.affiliateUrl}
+      target="_blank"
+      rel="noopener noreferrer nofollow sponsored"
+      class="btn btn--primary btn--sm"
+      style="width: 100%;"
+    >
+      {buttonText} ↗
+    </a>
+    <div class="caption" style="display: flex; justify-content: space-between; align-items: center;">
+      <span>优惠码：<strong class="tabular-nums" style="color: var(--color-accent-hover);">{airport.couponCode}</strong></span>
+      <a href="/legal/disclosure/" style="text-decoration: underline;">推广披露</a>
+    </div>
+  </div>
+) : (
+  <div class="affiliate-cta" data-affiliate-brand={airport.slug}>
+    <div class="affiliate-cta__top">
+      <div class="cluster" style="gap: 0.85rem;">
+        <BrandLogo
+          src={airport.logo.src}
+          name={airport.name}
+          monogram={airport.logo.monogram}
+          accentColor={airport.logo.accentColor}
+          href={`/brands/${airport.slug}/`}
+          size="md"
+        />
+        <div>
+          <div class="cluster" style="gap: 0.45rem;">
+            <strong style="font-size: var(--text-base);">{airport.name}（{airport.enName}）</strong>
+            <AirportRankingBadge ranking={airport.ranking} identity={airport.recommendationIdentity} />
+          </div>
+          <div class="caption" style="margin-top: 3px;">
+            专属优惠码：<strong class="tabular-nums" style="color: var(--color-accent-hover);">{airport.couponCode}</strong> · {airport.couponSummary}
+          </div>
+        </div>
+      </div>
+
+      <div class="cluster" style="gap: 0.5rem;">
+        <a
+          href={airport.affiliateUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow sponsored"
+          class="btn btn--primary"
+        >
+          {buttonText} ↗
+        </a>
+        <a href={`/brands/${airport.slug}/`} class="btn btn--secondary btn--sm">
+          品牌档案
+        </a>
+      </div>
+    </div>
+
+    {airport.affiliateProtocolNote && (
+      <p class="caption" style="color: var(--color-warning);">
+        协议提示：{airport.affiliateProtocolNote}
+      </p>
+    )}
+
+    <div class="affiliate-disclosure-note">
+      <strong>商业推广披露：</strong>{AFFILIATE_DISCLOSURE_TEXT}
+      <a href="/legal/disclosure/" style="color: var(--color-accent-hover); margin-left: 0.4rem; text-decoration: underline;">
+        阅读完整披露政策 →
+      </a>
+    </div>
+  </div>
+)}

@@ -1,0 +1,51 @@
+---
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+import { SITE } from '@data/site';
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '联系我们' },
+];
+---
+
+<CategoryLayout
+  title="联系我们"
+  description="如需档案纠错、教程选题建议、版权通知或编辑部联络，请通过以下正式渠道与我们取得联系。"
+  eyebrow="CONTACT"
+  breadcrumbs={breadcrumbs}
+  stats={[
+    { label: '编辑部邮箱', value: 'Email' },
+    { label: '响应方式', value: '人工审核' },
+    { label: '档案纠错', value: '优先处理' },
+    { label: '域名归属', value: SITE.domain },
+  ]}
+>
+  <section class="section section--compact">
+    <div class="container container--narrow">
+      <div class="grid grid--2">
+        <div class="card">
+          <span class="eyebrow">EDITORIAL DESK</span>
+          <h2 class="h3" style="margin-top: 0.5rem;">编辑部联络邮箱</h2>
+          <p style="margin-top: var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary);">
+            适用于数据勘误、品牌公开资料提交、技术文章投稿建议以及隐私与版权合规沟通。
+          </p>
+          <p style="margin-top: var(--space-4); font-family: var(--font-mono); font-weight: 600;">
+            <a href={`mailto:${SITE.contactEmail}`} style="color: var(--color-accent-hover);">
+              {SITE.contactEmail}
+            </a>
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="eyebrow">SUBMISSION RULES</span>
+          <h2 class="h3" style="margin-top: 0.5rem;">来信说明规范</h2>
+          <ul class="pros-cons__list" style="margin-top: var(--space-3);">
+            <li>• 数据勘误请附上对应页面 URL 与可查证依据。</li>
+            <li>• 品牌方提交基础档案请提供公开透明的套餐与协议说明。</li>
+            <li>• 本站不接受付费删评或未经核验的软文投放。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</CategoryLayout>

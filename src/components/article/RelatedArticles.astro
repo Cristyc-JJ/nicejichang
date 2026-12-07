@@ -1,0 +1,45 @@
+---
+import ArticleCard from './ArticleCard.astro';
+
+export interface RelatedItem {
+  title: string;
+  summary: string;
+  href: string;
+  category: string;
+  date: string;
+  readingTime?: string;
+  isDemo?: boolean;
+}
+
+interface Props {
+  title?: string;
+  items: RelatedItem[];
+}
+
+const { title = '相关内容推荐', items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <section class="section section--compact section--bordered">
+    <div class="container">
+      <div class="between" style="margin-bottom: var(--space-6);">
+        <div>
+          <span class="eyebrow">RELATED READING</span>
+          <h2 class="h3" style="margin-top: 0.35rem;">{title}</h2>
+        </div>
+      </div>
+      <div class="article-list-stack">
+        {items.map((item) => (
+          <ArticleCard
+            title={item.title}
+            summary={item.summary}
+            href={item.href}
+            category={item.category}
+            date={item.date}
+            readingTime={item.readingTime}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+)}

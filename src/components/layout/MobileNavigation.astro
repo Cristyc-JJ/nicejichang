@@ -1,0 +1,48 @@
+---
+import { MAIN_NAV } from '@data/navigation';
+import { SITE } from '@data/site';
+---
+
+<div class="mobile-drawer" id="mobile-drawer" data-open="false" aria-hidden="true">
+  <div class="mobile-drawer__backdrop" data-close-drawer></div>
+  <div class="mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="移动端导航菜单">
+    <div class="mobile-drawer__head">
+      <a href="/" class="brand-mark" data-close-drawer aria-label={`${SITE.name} 首页`}>
+        <svg class="brand-mark__icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="18" fill="#0F172A" />
+          <path d="M17 45V19H24.2L39.8 36.5V19H47V45H39.8L24.2 27.5V45H17Z" fill="#F8FAFC" />
+          <circle cx="44" cy="18" r="5" fill="#38BDF8" />
+        </svg>
+        <span class="brand-mark__name">{SITE.name}</span>
+      </a>
+      <button type="button" class="btn btn--ghost btn--sm" data-close-drawer aria-label="关闭导航菜单">
+        ✕
+      </button>
+    </div>
+
+    <div class="mobile-drawer__body">
+      {MAIN_NAV.map((item) => (
+        <div>
+          <a href={item.href} class="mobile-drawer__link" data-close-drawer>
+            <span>{item.label}</span>
+            <span class="caption">→</span>
+          </a>
+          {item.children && (
+            <div class="mobile-drawer__sublinks">
+              {item.children.map((sub) => (
+                <a href={sub.href} class="mobile-drawer__sublink" data-close-drawer>
+                  {sub.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+
+      <div style="margin-top: 1rem; display: grid; gap: 0.5rem;">
+        <a href="/search/" class="btn btn--secondary" data-close-drawer>站内搜索</a>
+        <a href="/contact/" class="btn btn--primary" data-close-drawer>联系我们</a>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+---
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+import { SITE } from '@data/site';
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '免责声明' },
+];
+---
+
+<CategoryLayout
+  title="免责声明"
+  description={`${SITE.name}（${SITE.domain}）关于信息时效性、技术教程使用边界与演示数据的声明。`}
+  eyebrow="LEGAL · DISCLAIMER"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section section--compact">
+    <div class="container container--narrow">
+      <div class="prose" style="max-width: 100%;">
+        <h2>1. 信息仅供参考</h2>
+        <p>
+          本站所载的网络技术指南、客户端配置说明、品牌档案与套餐价格对照均以信息整理与技术交流为目的，不构成任何法律、商业或购买保证。
+        </p>
+        <h2>2. 第一阶段演示数据说明</h2>
+        <p>
+          当前版本中带有 <code>[DEMO]</code> 标识的全部品牌名称、价格、流量、线路与评测内容均为前端框架占位示例，与现实中任何服务商无关。
+        </p>
+        <h2>3. 合规使用提醒</h2>
+        <p>
+          读者在阅读与使用相关网络技术资料时，应自觉遵守所在国家及地区的法律法规与网络服务条款。
+        </p>
+      </div>
+    </div>
+  </section>
+</CategoryLayout>

@@ -1,0 +1,58 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/layout/Breadcrumb.astro';
+import type { MediaAsset } from '@data/media';
+import { buildBreadcrumbSchema, type BreadcrumbItem } from '@utils/seo';
+
+interface MetaStat {
+  label: string;
+  value: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow: string;
+  breadcrumbs: BreadcrumbItem[];
+  stats?: MetaStat[];
+  bannerImage?: MediaAsset;
+  schemas?: Array<Record<string, unknown> | null>;
+}
+
+const { title, description, eyebrow, breadcrumbs, stats = [], bannerImage: _bannerImage, schemas = [] } = Astro.props;
+const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbs);
+---
+
+<BaseLayout title={title} description={description} schemas={[breadcrumbSchema, ...schemas]}>
+  <div class="page-banner-wrap">
+    <header class="page-banner page-banner--css">
+      <div class="page-banner__scrim" aria-hidden="true"></div>
+
+      <div class="page-banner__inner">
+        <Breadcrumb items={breadcrumbs} />
+        <div class="page-banner__grid">
+          <div>
+            <span class="badge badge--glass" style="margin-top: 1rem;">{eyebrow}</span>
+            <h1 class="page-banner__title">{title}</h1>
+            <p class="page-banner__desc">{description}</p>
+          </div>
+
+          {stats.length > 0 && (
+            <div class="page-banner__stats">
+              {stats.map((stat) => (
+                <div>
+                  <div class="data-label" style="color: rgba(203, 213, 225, 0.78);">{stat.label}</div>
+                  <div class="tabular-nums" style="margin-top: 0.25rem; font-size: 1.08rem; font-weight: 750; color: #FFFFFF;">
+                    {stat.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <slot />
+</BaseLayout>

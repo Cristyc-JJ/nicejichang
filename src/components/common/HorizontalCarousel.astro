@@ -1,0 +1,36 @@
+---
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  description?: string;
+  actionLabel?: string;
+  actionHref?: string;
+}
+
+const { id, eyebrow, title, description, actionLabel, actionHref } = Astro.props;
+---
+
+<div class="carousel-section" data-carousel={id}>
+  <div class="section-heading">
+    <div class="section-heading__left">
+      <span class="eyebrow">{eyebrow}</span>
+      <h2 class="section-heading__title">{title}</h2>
+      {description && <p class="section-heading__desc">{description}</p>}
+    </div>
+
+    <div class="cluster" style="gap: 0.75rem;">
+      {actionLabel && actionHref && (
+        <a href={actionHref} class="btn btn--secondary btn--sm">{actionLabel} →</a>
+      )}
+      <div class="carousel-controls" aria-label={`${title} 滑动控制`}>
+        <button type="button" class="carousel-btn" data-carousel-prev aria-label="向左滑动">←</button>
+        <button type="button" class="carousel-btn" data-carousel-next aria-label="向右滑动">→</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="carousel-track" data-carousel-track tabindex="0" aria-label={title}>
+    <slot />
+  </div>
+</div>

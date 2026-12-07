@@ -1,0 +1,41 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  description: string;
+  primaryLabel: string;
+  primaryHref: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+}
+
+const {
+  eyebrow = 'EDITORIAL ARCHIVE',
+  title,
+  description,
+  primaryLabel,
+  primaryHref,
+  secondaryLabel,
+  secondaryHref,
+} = Astro.props;
+---
+
+<section class="section section--compact">
+  <div class="container">
+    <div class="cta-band reveal">
+      <div class="stack-sm">
+        <span class="eyebrow">{eyebrow}</span>
+        <h2 class="h3" style="color: #FFFFFF;">{title}</h2>
+        <p style="color: var(--color-dark-secondary); max-width: 58ch; font-size: var(--text-sm);">
+          {description}
+        </p>
+      </div>
+      <div class="cluster">
+        <a href={primaryHref} class="btn btn--primary">{primaryLabel}</a>
+        {secondaryLabel && secondaryHref && (
+          <a href={secondaryHref} class="btn btn--dark-outline">{secondaryLabel}</a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

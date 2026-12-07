@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Image Cards & Asymmetric Magazine Discovery Layouts (24px Rounded)
+   ========================================================================== */
+
+.img-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 320px;
+  border-radius: var(--radius-image-card);
+  overflow: hidden;
+  background-color: var(--color-dark);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-base) var(--ease-out),
+              box-shadow var(--duration-base) var(--ease-out),
+              border-color var(--duration-base);
+}
+
+.img-card--tall { min-height: 440px; }
+.img-card--compact { min-height: 240px; }
+
+.img-card__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.img-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 650ms var(--ease-out);
+}
+
+.img-card__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(11, 17, 32, 0.12) 0%, rgba(11, 17, 32, 0.45) 45%, rgba(11, 17, 32, 0.92) 100%);
+  transition: opacity var(--duration-base);
+}
+
+.img-card__body {
+  position: relative;
+  z-index: 2;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  color: #FFFFFF;
+}
+
+.img-card__title {
+  font-size: var(--text-xl);
+  font-weight: 750;
+  line-height: var(--leading-snug);
+  color: #FFFFFF;
+}
+
+.img-card--tall .img-card__title { font-size: var(--text-2xl); }
+
+.img-card__summary {
+  font-size: var(--text-sm);
+  color: rgba(226, 232, 240, 0.88);
+  line-height: var(--leading-normal);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.img-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: var(--text-xs);
+  color: rgba(203, 213, 225, 0.86);
+}
+
+.img-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(56, 189, 248, 0.48);
+}
+
+.img-card:hover .img-card__media img {
+  transform: scale(1.07);
+}
+
+/* Editorial Asymmetric Magazine Grid */
+.magazine-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+.magazine-grid__side {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+/* Light Image-Top Editorial Article Card (24px Rounded) */
+.article-img-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-image-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base), border-color var(--duration-base);
+}
+
+.article-img-card__cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-dark);
+}
+
+.article-img-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--ease-out);
+}
+
+.article-img-card__content {
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex: 1;
+}
+
+.article-img-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-accent-border);
+}
+
+.article-img-card:hover .article-img-card__cover img {
+  transform: scale(1.06);
+}

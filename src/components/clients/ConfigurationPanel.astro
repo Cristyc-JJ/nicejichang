@@ -1,0 +1,30 @@
+---
+interface ConfigItem {
+  key: string;
+  recommended: string;
+  explanation: string;
+}
+
+interface Props {
+  title: string;
+  items: ConfigItem[];
+}
+
+const { title, items } = Astro.props;
+---
+
+<div class="card" style="margin-block: 1.25rem;">
+  <span class="eyebrow">CONFIG PANEL</span>
+  <h3 class="h4" style="margin-top: 0.35rem;">{title}</h3>
+  <div class="stack-sm" style="margin-top: var(--space-4);">
+    {items.map((item) => (
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-3); padding: 0.65rem 0; border-bottom: 1px solid var(--color-border); font-size: var(--text-sm);">
+        <div>
+          <code style="font-family: var(--font-mono); font-weight: 600;">{item.key}</code>
+          <div class="caption" style="color: var(--color-accent-hover); margin-top: 2px;">建议：{item.recommended}</div>
+        </div>
+        <div style="color: var(--color-text-secondary);">{item.explanation}</div>
+      </div>
+    ))}
+  </div>
+</div>

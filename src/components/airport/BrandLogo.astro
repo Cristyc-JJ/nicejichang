@@ -1,0 +1,56 @@
+---
+interface Props {
+  src?: string;
+  name: string;
+  monogram?: string;
+  accentColor?: string;
+  href?: string;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { src, name, monogram, accentColor = '#2563EB', href, size = 'md' } = Astro.props;
+const initials = monogram || name.slice(0, 2);
+const px = size === 'sm' ? 40 : size === 'lg' ? 58 : 48;
+---
+
+{href ? (
+  <a
+    href={href}
+    class={src ? `brand-logo-box brand-logo-box--${size}` : `brand-emblem brand-emblem--${size}`}
+    style={!src ? `--emblem-color: ${accentColor};` : undefined}
+    aria-label={`查看 ${name} 品牌档案`}
+    title={`进入 ${name} 品牌详情页`}
+  >
+    {src ? (
+      <img
+        src={src}
+        alt={`${name} 官方 Logo`}
+        width={px}
+        height={px}
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <span>{initials}</span>
+    )}
+  </a>
+) : (
+  <div
+    class={src ? `brand-logo-box brand-logo-box--${size}` : `brand-emblem brand-emblem--${size}`}
+    style={!src ? `--emblem-color: ${accentColor};` : undefined}
+    aria-label={`${name} 品牌标识`}
+  >
+    {src ? (
+      <img
+        src={src}
+        alt={`${name} 官方 Logo`}
+        width={px}
+        height={px}
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <span>{initials}</span>
+    )}
+  </div>
+)}

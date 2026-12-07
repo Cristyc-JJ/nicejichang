@@ -1,0 +1,24 @@
+---
+interface Props {
+  ranking: 1 | 2 | 3 | null;
+  identity?: string;
+}
+
+const { ranking, identity } = Astro.props;
+---
+
+{ranking === 1 ? (
+  <span class="badge badge--accent" style="font-family: var(--font-mono);">
+    TOP 1{identity ? ` · ${identity}` : ''}
+  </span>
+) : ranking === 2 ? (
+  <span class="badge badge--warm" style="font-family: var(--font-mono);">
+    TOP 2{identity ? ` · ${identity}` : ''}
+  </span>
+) : ranking === 3 ? (
+  <span class="badge badge--dark" style="font-family: var(--font-mono);">
+    TOP 3{identity ? ` · ${identity}` : ''}
+  </span>
+) : (
+  <span class="badge">推荐等级：待定</span>
+)}

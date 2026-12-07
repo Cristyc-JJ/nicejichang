@@ -1,0 +1,161 @@
+---
+import type { AirportBrand } from '@data/airports';
+import BrandLogo from './BrandLogo.astro';
+
+interface Props {
+  brand: AirportBrand;
+}
+
+const { brand } = Astro.props;
+const isTop1 = brand.orderRank === 1;
+const isTop3 = brand.orderRank <= 3;
+---
+
+<article class={`airport-full-card ${isTop1 ? 'airport-full-card--top1' : isTop3 ? 'airport-full-card--top3' : ''} reveal`}>
+  <!-- Top Header Strip -->
+  <div class="airport-full-card__head">
+    <div class="cluster" style="gap: 0.75rem; align-items: center;">
+      <span class={`rank-pill ${isTop1 ? 'rank-pill--top1' : isTop3 ? 'rank-pill--top3' : ''}`}>
+        TOP {brand.orderRank}
+      </span>
+      <BrandLogo
+        src={brand.logo.src}
+        name={brand.name}
+        monogram={brand.logo.monogram}
+        accentColor={brand.logo.accentColor}
+        href={`/brands/${brand.slug}/`}
+        size="sm"
+      />
+      <div>
+        <div class="cluster" style="gap: 0.5rem;">
+          <h3 class="h4">
+            <a href={`/brands/${brand.slug}/`}>{brand.name}</a>
+          </h3>
+          <span class="caption tabular-nums">{brand.enName}</span>
+          <span class="badge tabular-nums">{brand.brandCode}</span>
+          {brand.ranking && (
+            <span class="badge badge--accent">{brand.recommendationIdentity}</span>
+          )}
+        </div>
+        <div class="caption" style="margin-top: 2px;">{brand.positioning}</div>
+      </div>
+    </div>
+
+    <div class="coupon-pill-box">
+      <span class="caption">优惠码</span>
+      <code class="coupon-pill-box__code tabular-nums">{brand.couponCode}</code>
+      <button
+        type="button"
+        class="btn btn--secondary btn--sm"
+        data-copy-coupon={brand.couponCode}
+        aria-label={`复制 ${brand.name} 优惠码 ${brand.couponCode}`}
+      >
+        复制
+      </button>
+    </div>
+  </div>
+
+  <!-- Main 3-Column Body -->
+  <div class="airport-full-card__body">
+    <!-- Center-Left: Buying Decision + Technical Specs (2 Layers) -->
+    <div class="airport-full-card__info">
+      <p class="airport-full-card__desc">{brand.shortDescription}</p>
+
+      <!-- Layer 1: Buying Decision Specs -->
+      <div class="airport-spec-grid">
+        <div class="airport-spec-cell">
+          <span class="spec-cell__label">线路架构</span>
+          <strong class="spec-cell__value">{brand.routes}</strong>
+        </div>
+        <div class="airport-spec-cell">
+          <span class="spec-cell__label">流量范围</span>
+          <strong class="spec-cell__value tabular-nums">{brand.traffic}</strong>
+        </div>
+        {brand.multiplier && (
+          <div class="airport-spec-cell">
+            <span class="spec-cell__label">流量倍率</span>
+            <strong class="spec-cell__value tabular-nums">{brand.multiplier}</strong>
+          </div>
+        )}
+        <div class="airport-spec-cell">
+          <span class="spec-cell__label">节点数量</span>
+          <strong class="spec-cell__value tabular-nums">{brand.nodesCount}</strong>
+        </div>
+      </div>
+
+      <!-- Layer 2: Technical & Protocol Specs -->
+      <div class="airport-tech-row">
+        <span class="caption">
+          <strong>支持协议：</strong>{brand.protocols.join(' / ')}
+        </span>
+        <span class="caption">
+          <strong>设备支持：</strong>{brand.devices}
+        </span>
+      </div>
+    </div>
+
+    <!-- Right: Prices + CTAs -->
+    <div class="airport-full-card__pricing">
+      <div class="airport-price-stack">
+        <div class="airport-price-row airport-price-row--primary">
+          <span class="caption">最低月付</span>
+          <strong class="tabular-nums">{brand.monthlyPrice}</strong>
+        </div>
+        {brand.quarterlyPrice && (
+          <div class="airport-price-row">
+            <span class="caption">季付</span>
+            <span class="tabular-nums">{brand.quarterlyPrice}</span>
+          </div>
+        )}
+        {brand.semiAnnualPrice && (
+          <div class="airport-price-row">
+            <span class="caption">半年付</span>
+            <span class="tabular-nums">{brand.semiAnnualPrice}</span>
+          </div>
+        )}
+        {brand.yearlyPrice && (
+          <div class="airport-price-row">
+            <span class="caption">年付套餐</span>
+            <span class="tabular-nums">{brand.yearlyPrice}</span>
+          </div>
+        )}
+        {brand.oneTimeSummary && (
+          <div class="airport-price-row">
+            <span class="caption">一次性包</span>
+            <span class="tabular-nums">{brand.oneTimeSummary}</span>
+          </div>
+        )}
+      </div>
+
+      <div class="airport-cta-stack">
+        <a
+          href={brand.affiliateUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow sponsored"
+          class="btn btn--primary"
+          style="width: 100%;"
+        >
+          前往 {brand.name} 官网注册 ↗
+        </a>
+        <div class="cluster" style="gap: 0.5rem;">
+          <a href={`/brands/${brand.slug}/#s03-plans`} class="btn btn--secondary btn--sm" style="flex: 1;">
+            套餐详情
+          </a>
+          <a
+            href={brand.reviewSlug ? `/reviews/${brand.reviewSlug}/` : `/brands/${brand.slug}/`}
+            class="btn btn--secondary btn--sm"
+            style="flex: 1;"
+          >
+            深度评测
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Meta Footer -->
+  <div class="airport-full-card__foot">
+    <span><strong>适用场景：</strong>{brand.scenarios.slice(0, 2).join(' · ')}</span>
+    <span><strong>优惠说明：</strong>{brand.couponSummary}</span>
+  </div>
+</article>

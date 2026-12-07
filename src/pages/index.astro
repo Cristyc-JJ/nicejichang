@@ -1,0 +1,323 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import HeroSection from '@components/home/HeroSection.astro';
+import SectionHeading from '@components/common/SectionHeading.astro';
+import AirportFullCard from '@components/airport/AirportFullCard.astro';
+import BrandLogo from '@components/airport/BrandLogo.astro';
+import InteractiveDataTable from '@components/docs/InteractiveDataTable.astro';
+import ArticleCard from '@components/article/ArticleCard.astro';
+import FAQAccordion from '@components/common/FAQAccordion.astro';
+import { AIRPORTS, AFFILIATE_DISCLOSURE_TEXT } from '@data/airports';
+import { PLANS } from '@data/plans';
+import { buildFAQSchema, buildItemListSchema } from '@utils/seo';
+
+const [reviews, guides] = await Promise.all([
+  getCollection('reviews'),
+  getCollection('guides'),
+]);
+
+const sortedReviews = [...reviews].sort((a, b) => b.data.updatedAt.localeCompare(a.data.updatedAt));
+const sortedGuides = [...guides].sort((a, b) => b.data.updatedAt.localeCompare(a.data.updatedAt));
+
+const planHeaders = ['品牌', '套餐名称', '月付', '流量', '年付', '一次性套餐', '倍率', '优惠码'];
+const planRows = PLANS.map((p) => [
+  { text: p.brandName, href: `/brands/${p.brandSlug}/` },
+  { text: p.planName },
+  { text: p.monthlyPrice || '—' },
+  { text: p.monthlyTraffic || p.yearlyTraffic || p.oneTimeTraffic || '以官网为准' },
+  { text: p.yearlyPrice || '—' },
+  { text: p.oneTimePrice || '—' },
+  { text: p.multiplier || '—' },
+  { text: p.couponCode, badge: 'badge--accent' },
+]);
+
+const knowledgeCategories = [
+  { title: '1. 机场基础知识', desc: '什么是机场、订阅原理、月付与年付区别、流量倍率与每 GB 成本计算方法。', count: '4 篇核心专题', href: '/knowledge/#basics' },
+  { title: '2. 代理协议百科', desc: 'Shadowsocks、SS-2022、SSR、Trojan、VLESS、REALITY、Hysteria 2 与 VMess 对比。', count: '8 种主流协议', href: '/knowledge/#protocols' },
+  { title: '3. 客户端教程', desc: 'Clash Verge Rev、Mihomo、Shadowrocket、sing-box 及全平台配置步骤。', count: `${sortedGuides.length + 1} 篇实操文档`, href: '/clients/' },
+  { title: '4. 订阅与配置知识', desc: '订阅导入流程、Rule 规则分流、覆写配置（Override）与 AI 服务独立策略组。', count: `${sortedGuides.length} 篇配置指南`, href: '/guides/' },
+  { title: '5. 网络线路百科', desc: 'IPLC、IEPL、CN2 GIA、BGP 线路架构、专线与中转差异及 RTT/丢包/抖动解读。', count: '4 类核心线路', href: '/network/' },
+  { title: '6. 网络故障排查', desc: '订阅导入失败、节点全红超时、DNS 异常、晚高峰降速与 TUN 虚拟网卡冲突排障。', count: '5 大高频排障', href: '/fix/' },
+];
+
+const homeFaqs = [
+  {
+    id: 'faq-price-order',
+    category: '价格规则',
+    question: '站内机场套餐价格是如何排序与展示的？',
+    answer: '严格按照 月付 → 季付 → 半年付 → 年付 → 一次性 分列展示，绝不把年付折合月均价冒充月付价格。',
+  },
+  {
+    id: 'faq-ranking-disclosure',
+    category: '榜单说明',
+    question: 'TOP 1–TOP 12 展示顺序与客观性能是什么关系？',
+    answer: '本站部分链接包含商业推广关系。当用户通过相关链接注册或购买服务时，本站可能获得推广佣金。推荐展示顺序与客观性能排名不是同一概念。',
+  },
+  {
+    id: 'faq-coupon-use',
+    category: '优惠码',
+    question: '12 家机场的专属优惠码如何使用？',
+    answer: '点击每张机场卡片右上角的“复制”按钮即可一键复制优惠码，前往对应官网结账页粘贴验证，折扣以官网实时规则为准。',
+  },
+  {
+    id: 'faq-client-choice',
+    category: '客户端指南',
+    question: '新手第一次购买订阅推荐使用什么客户端？',
+    answer: '桌面端推荐 Clash Verge Rev（Mihomo 内核），iOS 端推荐 Shadowrocket 或 Stash，Android 端推荐 Clash Meta for Android，进阶用户可了解 sing-box。',
+  },
+];
+
+const rankingSchema = buildItemListSchema({
+  name: '2026 机场排行榜 TOP 1–TOP 12',
+  description: 'Nice 机场 12 家收录品牌完整纵向排行与资料汇总。',
+  items: AIRPORTS.map((a) => ({
+    name: `${a.name} (${a.enName})`,
+    url: `/brands/${a.slug}/`,
+    position: a.orderRank,
+  })),
+});
+---
+
+<BaseLayout
+  title="2026机场推荐与排行榜：12家机场评测、套餐价格对比｜Nice 机场"
+  rawTitle={true}
+  description="Nice 机场整理2026年12家机场推荐与排行榜，提供边缘节点、极连云、光年梯等品牌档案、套餐价格、线路信息、优惠码、深度评测及网络客户端教程，帮助用户了解不同机场服务的特点与选择方法。"
+  schemas={[rankingSchema, buildFAQSchema(homeFaqs)]}
+>
+  <!-- 02. Hero 首屏（全站唯一保留背景图片的区域） -->
+  <HeroSection reviewCount={sortedReviews.length} guideCount={sortedGuides.length} />
+
+  <!-- 03. 2026 机场排行榜 TOP 1–TOP 12（全宽纵向排列） -->
+  <section class="section" id="ranking">
+    <div class="container">
+      <SectionHeading
+        eyebrow="01 / TOP 1 – TOP 12 RANKING"
+        title="2026机场推荐与排行榜"
+        description="12 家机场完整纵向信息卡片：包含购买决策价目、线路架构、流量倍率、协议支持、一键复制优惠码与官方注册入口。"
+        actionLabel="独立排行榜页"
+        actionHref="/ranking/"
+      />
+
+      <div class="airport-full-list">
+        {AIRPORTS.map((brand) => (
+          <AirportFullCard brand={brand} />
+        ))}
+      </div>
+
+      <div class="affiliate-disclosure-note" style="margin-top: var(--space-5);">
+        <strong>商业推广披露：</strong>{AFFILIATE_DISCLOSURE_TEXT}
+        <a href="/legal/disclosure/" style="color: var(--color-accent-hover); margin-left: 0.4rem; text-decoration: underline;">
+          阅读完整披露政策 →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04. 机场套餐价格总览 -->
+  <section class="section section--compact" id="plans">
+    <div class="container">
+      <SectionHeading
+        eyebrow="02 / PLANS OVERVIEW"
+        title="机场套餐价格与流量对比"
+        description="基于全站套餐数据库实时汇总 32 档真实套餐，严格按月付 → 年付 → 一次性分列，支持搜索与排序。"
+        actionLabel="进入完整套餐价格中心"
+        actionHref="/plans/"
+      />
+
+      <InteractiveDataTable
+        title="12 家机场全量套餐价格总览表"
+        headers={planHeaders}
+        rows={planRows}
+        caption="Nice 机场 12 家品牌完整套餐价格总览"
+      />
+    </div>
+  </section>
+
+  <!-- 05. 机场品牌完整信息目录 -->
+  <section class="section section--compact" id="brands-directory">
+    <div class="container">
+      <SectionHeading
+        eyebrow="03 / BRAND DIRECTORY"
+        title="12家机场品牌档案"
+        description="快速进入任意品牌独立档案页，查阅 12 项完整规格、套餐明细、适用场景与 FAQ。"
+        actionLabel="打开品牌档案库"
+        actionHref="/brands/"
+      />
+
+      <div class="article-list-stack">
+        {AIRPORTS.map((brand) => (
+          <div class="knowledge-row reveal">
+            <div class="cluster" style="gap: 0.85rem; align-items: center;">
+              <BrandLogo
+                src={brand.logo.src}
+                name={brand.name}
+                monogram={brand.logo.monogram}
+                accentColor={brand.logo.accentColor}
+                href={`/brands/${brand.slug}/`}
+                size="sm"
+              />
+              <div>
+                <div class="cluster" style="gap: 0.45rem;">
+                  <span class="badge tabular-nums">{brand.brandCode}</span>
+                  <strong><a href={`/brands/${brand.slug}/`}>{brand.name}（{brand.enName}）</a></strong>
+                  <span class="badge badge--accent tabular-nums">码 {brand.couponCode}</span>
+                </div>
+                <div class="caption" style="margin-top: 3px;">
+                  {brand.positioning} · 月付 {brand.monthlyPrice} · {brand.nodesCount}
+                </div>
+              </div>
+            </div>
+            <div class="cluster" style="gap: 0.5rem;">
+              <a href={`/brands/${brand.slug}/`} class="btn btn--secondary btn--sm">品牌详情</a>
+              <a href={brand.affiliateUrl} target="_blank" rel="noopener noreferrer nofollow sponsored" class="btn btn--primary btn--sm">
+                官网注册 ↗
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 06. 深度评测与精选指南（纯文字纵向列表） -->
+  <section class="section section--compact" id="editorial">
+    <div class="container">
+      <SectionHeading
+        eyebrow="04 / REVIEWS & GUIDES"
+        title="机场深度评测与选购指南"
+        description="纯净文字型纵向列表，聚焦结构化评测报告与客户端实战配置文档。"
+        actionLabel="全部评测文章"
+        actionHref="/reviews/"
+      />
+
+      <div class="article-list-stack">
+        {sortedReviews.map((review) => (
+          <ArticleCard
+            title={review.data.title}
+            summary={review.data.summary}
+            href={`/reviews/${review.id}/`}
+            category={`深度评测 · ${review.data.verdictLabel}`}
+            publishedAt={review.data.publishedAt}
+            date={review.data.updatedAt}
+            readingTime={review.data.readingTime}
+          />
+        ))}
+        {sortedGuides.map((guide) => (
+          <ArticleCard
+            title={guide.data.title}
+            summary={guide.data.summary}
+            href={`/guides/${guide.id}/`}
+            category={`技术指南 · ${guide.data.category}`}
+            publishedAt={guide.data.publishedAt}
+            date={guide.data.updatedAt}
+            readingTime={guide.data.readingTime}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 07. 机场知识库（6 大纵向分类） -->
+  <section class="section section--compact" id="knowledge">
+    <div class="container">
+      <SectionHeading
+        eyebrow="05 / KNOWLEDGE BASE"
+        title="网络知识库与协议百科"
+        description="系统覆盖机场订阅原理、流量倍率、Shadowsocks / Trojan / VLESS / REALITY / Hysteria 2 协议对照与三栏文档阅读引擎。"
+        actionLabel="进入完整知识库"
+        actionHref="/knowledge/"
+      />
+
+      <div class="article-list-stack">
+        {knowledgeCategories.map((cat) => (
+          <a href={cat.href} class="knowledge-row reveal">
+            <div>
+              <div class="cluster" style="gap: 0.5rem;">
+                <h3 class="h4">{cat.title}</h3>
+                <span class="badge badge--accent tabular-nums">{cat.count}</span>
+              </div>
+              <p class="caption" style="margin-top: 0.35rem; font-size: var(--text-sm);">{cat.desc}</p>
+            </div>
+            <span class="btn btn--secondary btn--sm">进入阅读 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 08. Clash 与 Mihomo 客户端教程 -->
+  <section class="section section--compact" id="clients">
+    <div class="container">
+      <SectionHeading
+        eyebrow="06 / CLIENT TUTORIALS"
+        title="Clash 与 Mihomo 客户端教程"
+        description="覆盖 Clash Verge Rev、Mihomo、Shadowrocket、Stash 与 sing-box 全平台安装、订阅导入与规则分流。"
+        actionLabel="进入客户端教程中心"
+        actionHref="/clients/"
+      />
+
+      <div class="card reveal">
+        <div class="between">
+          <div class="stack-sm" style="max-width: 72ch;">
+            <h3 class="h4">全平台客户端兼容性对照、四步导入流程与 YAML 覆写示例</h3>
+            <p style="font-size: var(--text-sm); color: var(--color-text-secondary); line-height: var(--leading-relaxed);">
+              桌面端（Windows / macOS / Linux）推荐使用基于 Mihomo 内核的 Clash Verge Rev；iOS 端推荐 Shadowrocket 或 Stash；Android 端推荐 Clash Meta for Android。支持一键复制 YAML 配置与 PowerShell 终端代理命令。
+            </p>
+          </div>
+          <a href="/clients/" class="btn btn--primary btn--sm">查看客户端教程 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09. 网络线路与故障排查 -->
+  <section class="section section--compact" id="network-troubleshooting">
+    <div class="container">
+      <SectionHeading
+        eyebrow="07 / NETWORK & TROUBLESHOOTING"
+        title="网络线路与故障排查"
+        description="系统解析 IPLC / IEPL / CN2 GIA / BGP 线路差异，并提供订阅导入失败、DNS 异常、晚高峰降速与 TUN 冲突排障清单。"
+        actionLabel="打开线路百科"
+        actionHref="/network/"
+      />
+
+      <div class="article-list-stack">
+        <div class="card reveal">
+          <div class="between">
+            <div class="stack-sm" style="max-width: 72ch;">
+              <h3 class="h4">IPLC / IEPL 专线与 BGP 中转区别及协议选型</h3>
+              <p style="font-size: var(--text-sm); color: var(--color-text-secondary); line-height: var(--leading-relaxed);">
+                IPLC 与 IEPL 通过内网专线跨境，绕过运营商晚高峰公网拥塞出口，显著降低丢包率与抖动；搭配 VLESS、Trojan 或 Hysteria 2 协议与 1x 流量倍率，可兼顾低延迟办公、4K 流媒体与海外 AI 工具连通。
+              </p>
+            </div>
+            <div class="cluster">
+              <a href="/network/" class="btn btn--primary btn--sm">网络线路百科 →</a>
+              <a href="/knowledge/#protocols" class="btn btn--secondary btn--sm">八大协议对照</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card reveal">
+          <div class="between">
+            <div class="stack-sm" style="max-width: 72ch;">
+              <h3 class="h4">五大高频网络异常逐项排查清单</h3>
+              <p style="font-size: var(--text-sm); color: var(--color-text-secondary); line-height: var(--leading-relaxed);">
+                遇到订阅无法拉取、测速超时或“已连接但打不开网页”时，优先排查系统时钟同步、客户端内核版本兼容性（VLESS/Hysteria 2 需 Mihomo/sing-box）、系统代理残留与 DNS Fake-IP 配置。
+              </p>
+            </div>
+            <a href="/fix/" class="btn btn--secondary btn--sm">进入故障排查 →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. 机场常见问题 -->
+  <section class="section section--compact" id="faq">
+    <div class="container container--narrow">
+      <SectionHeading eyebrow="08 / FAQ" title="机场常见问题" actionLabel="全部 FAQ" actionHref="/faq/" />
+      <FAQAccordion items={homeFaqs} openFirst={true} />
+    </div>
+  </section>
+</BaseLayout>

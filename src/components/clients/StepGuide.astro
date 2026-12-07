@@ -1,0 +1,28 @@
+---
+export interface TutorialStep {
+  title: string;
+  description: string;
+  tip?: string;
+}
+
+interface Props {
+  steps: TutorialStep[];
+}
+
+const { steps } = Astro.props;
+---
+
+<ol class="step-guide">
+  {steps.map((step, index) => (
+    <li class="step-guide__item">
+      <div class="step-guide__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
+      <div class="stack-sm">
+        <h3 class="h4">{step.title}</h3>
+        <p style="font-size: var(--text-sm); color: var(--color-text-secondary);">{step.description}</p>
+        {step.tip && (
+          <p class="caption" style="color: var(--color-accent-hover);">提示：{step.tip}</p>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>

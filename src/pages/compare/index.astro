@@ -1,0 +1,51 @@
+---
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+import AirportComparison from '@components/airport/AirportComparison.astro';
+import SectionHeading from '@components/common/SectionHeading.astro';
+import Callout from '@components/docs/Callout.astro';
+import { AIRPORTS, AFFILIATE_DISCLOSURE_TEXT } from '@data/airports';
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '品牌横向对比' },
+];
+---
+
+<CategoryLayout
+  title="12 家机场品牌横向对比中心"
+  description="将 12 家机场品牌的月付起步、年付/不限时选项、线路架构、节点规模、支持协议与优惠码集中并排对比，并附带付款前核对清单。"
+  eyebrow="BRAND COMPARISON"
+  breadcrumbs={breadcrumbs}
+  stats={[
+    { label: '对比品牌', value: `${AIRPORTS.length} 家` },
+    { label: '筛选方式', value: '实时搜索 + 列排序' },
+    { label: '价格范围', value: '¥15 – ¥25 / 月起' },
+    { label: '协议覆盖', value: 'SS/Trojan/VLESS/H2' },
+  ]}
+>
+  <section class="section section--compact">
+    <div class="container stack-lg">
+      <SectionHeading
+        eyebrow="INTERACTIVE MATRIX"
+        title="全站 12 家品牌参数对比"
+        description="输入 IPLC、IEPL、VLESS、Hysteria、¥15 或品牌名即可实时筛选。"
+      />
+
+      <AirportComparison title="12 家机场核心规格横向对照" />
+
+      <div class="affiliate-disclosure-note">
+        <strong>商业推广披露：</strong>{AFFILIATE_DISCLOSURE_TEXT}
+      </div>
+
+      <Callout type="tip" title="付款前五步核对清单（避免踩坑）">
+        <ol style="list-style: decimal; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.4rem;">
+          <li><strong>区分月付标价与年付折合月价</strong>：优先核对单月账单金额，再决定是否叠加长周期折扣。</li>
+          <li><strong>核对流量倍率</strong>：全系 1x 倍率（如边缘节点、极连云、光年梯）最直观；若存在 2x/3x 高倍率节点需提前评估实际可用流量。</li>
+          <li><strong>确认协议与客户端版本</strong>：若选择 VLESS 或 Hysteria 2，确保本地已安装 Mihomo（Clash Verge Rev）或 sing-box 内核。</li>
+          <li><strong>先月付测试晚高峰</strong>：建议先体验 1 个月观察 20:00–23:00 本地宽带连通性与流媒体/AI 解锁情况。</li>
+          <li><strong>验证优惠码生效</strong>：下单前在结算页确认优惠码已成功扣减金额。</li>
+        </ol>
+      </Callout>
+    </div>
+  </section>
+</CategoryLayout>

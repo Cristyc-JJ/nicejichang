@@ -1,0 +1,251 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/layout/Breadcrumb.astro';
+import ArticleMeta from '@components/article/ArticleMeta.astro';
+import TableOfContents, { type TocHeading } from '@components/article/TableOfContents.astro';
+import type { MediaAsset } from '@data/media';
+import { buildArticleSchema, buildBreadcrumbSchema, type BreadcrumbItem } from '@utils/seo';
+import { SITE } from '@data/site';
+
+export interface DocSidebarGroup {
+  title: string;
+  items: Array<{ label: string; href: string }>;
+}
+
+interface PrevNextLink {
+  title: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow: string;
+  breadcrumbs: BreadcrumbItem[];
+  sidebarGroups: DocSidebarGroup[];
+  headings: TocHeading[];
+  publishedAt?: string;
+  updatedAt?: string;
+  author?: string;
+  readingTime?: string;
+  category?: string;
+  isDemo?: boolean;
+  coverImage?: MediaAsset;
+  prevArticle?: PrevNextLink | null;
+  nextArticle?: PrevNextLink | null;
+  schemas?: Array<Record<string, unknown> | null>;
+}
+
+const {
+  title,
+  description,
+  eyebrow,
+  breadcrumbs,
+  sidebarGroups,
+  headings,
+  publishedAt,
+  updatedAt,
+  author = 'Nice 机场技术组',
+  readingTime,
+  category,
+  isDemo = false,
+  coverImage: _coverImage,
+  prevArticle = null,
+  nextArticle = null,
+  schemas = [],
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+const canonicalUrl = new URL(currentPath, SITE.url).toString();
+const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbs);
+const articleSchema =
+  publishedAt && updatedAt
+    ? buildArticleSchema({
+        title,
+        description,
+        url: canonicalUrl,
+        publishedAt,
+        updatedAt,
+        author,
+      })
+    : null;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogType={publishedAt ? 'article' : 'website'}
+  showReadingProgress={true}
+  schemas={[breadcrumbSchema, articleSchema, ...schemas]}
+>
+  <div class="page-banner-wrap">
+    <header class="page-banner page-banner--css">
+      <div class="page-banner__scrim" aria-hidden="true"></div>
+      <div class="page-banner__inner">
+        <Breadcrumb items={breadcrumbs} />
+        <div style="margin-top: var(--space-4); max-width: 860px;">
+          <div class="cluster" style="gap: 0.5rem;">
+            <span class="badge badge--glass">{eyebrow}</span>
+            <span class="badge badge--glass">Big-Doc 三栏阅读引擎</span>
+            {isDemo && <span class="badge badge--demo">DEMO 模板</span>}
+          </div>
+          <h1 class="page-banner__title">{title}</h1>
+          <p class="page-banner__desc">{description}</p>
+        </div>
+        {publishedAt && updatedAt && (
+          <div style="margin-top: var(--space-5);">
+            <ArticleMeta
+              publishedAt={publishedAt}
+              updatedAt={updatedAt}
+              author={author}
+              readingTime={readingTime}
+              category={category}
+              isDemo={isDemo}
+            />
+          </div>
+        )}
+      </div>
+    </header>
+  </div>
+
+  <section class="section section--compact">
+    <div class="container container--doc">
+      <div class="doc-toolbar">
+        <div class="cluster" style="gap: 0.5rem;">
+          <button type="button" class="btn btn--secondary btn--sm" data-toggle-doc-sidebar>
+            ☰ 折叠 / 展开左侧文档树
+          </button>
+          <span class="caption">支持拖拽分隔线调整侧栏宽度</span>
+        </div>
+        <a href="/guides/" class="caption" style="color: var(--color-accent-hover); font-weight: 650;">
+          全部技术指南 →
+        </a>
+      </div>
+
+      <div class="doc-mobile-toc">
+        <details class="details-box" style="margin-block: 0;">
+          <summary class="details-box__summary">
+            <span>本文目录 TOC</span>
+            <span class="caption">展开</span>
+          </summary>
+          <div class="details-box__content">
+            <TableOfContents headings={headings} />
+          </div>
+        </details>
+      </div>
+
+      <div class="doc-shell" id="doc-shell" data-sidebar-collapsed="false">
+        <aside class="doc-sidebar" id="doc-sidebar" aria-label="文档层级导航">
+          <div class="between" style="margin-bottom: var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-border);">
+            <span class="data-label">DOC NAVIGATION</span>
+            <button type="button" class="btn btn--ghost btn--sm" data-close-doc-sidebar aria-label="关闭侧栏">
+              ✕
+            </button>
+          </div>
+          {sidebarGroups.map((group) => (
+            <div class="doc-sidebar__group">
+              <div class="doc-sidebar__group-title">{group.title}</div>
+              <ul>
+                {group.items.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      class="doc-sidebar__link"
+                      aria-current={currentPath === item.href ? 'page' : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </aside>
+
+        <div class="doc-resizer" id="doc-resizer" title="左右拖拽调整侧边栏宽度" aria-hidden="true"></div>
+
+        <article class="article-layout__main">
+          <div class="article-paper">
+            <div class="prose" style="max-width: 100%;">
+              <slot />
+            </div>
+          </div>
+          <slot name="after-prose" />
+
+          {(prevArticle || nextArticle) && (
+            <nav class="article-prev-next" aria-label="上一篇与下一篇导航">
+              {prevArticle ? (
+                <a href={prevArticle.href} class="article-prev-next__card">
+                  <span class="data-label">← 上一篇</span>
+                  <strong style="font-size: var(--text-sm);">{prevArticle.title}</strong>
+                </a>
+              ) : <div />}
+              {nextArticle && (
+                <a href={nextArticle.href} class="article-prev-next__card" style="text-align: right;">
+                  <span class="data-label">下一篇 →</span>
+                  <strong style="font-size: var(--text-sm);">{nextArticle.title}</strong>
+                </a>
+              )}
+            </nav>
+          )}
+        </article>
+
+        <aside class="doc-toc-aside">
+          <TableOfContents headings={headings} />
+          <slot name="sidebar-extra" />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <slot name="below-doc" />
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const shell = document.getElementById('doc-shell');
+    const sidebar = document.getElementById('doc-sidebar');
+    const resizer = document.getElementById('doc-resizer');
+    const toggleBtn = document.querySelector('[data-toggle-doc-sidebar]');
+    const closeBtn = document.querySelector('[data-close-doc-sidebar]');
+
+    if (!shell || !sidebar) return;
+
+    toggleBtn?.addEventListener('click', () => {
+      if (window.innerWidth <= 1024) {
+        const isOpen = sidebar.getAttribute('data-mobile-open') === 'true';
+        sidebar.setAttribute('data-mobile-open', isOpen ? 'false' : 'true');
+      } else {
+        const collapsed = shell.getAttribute('data-sidebar-collapsed') === 'true';
+        shell.setAttribute('data-sidebar-collapsed', collapsed ? 'false' : 'true');
+      }
+    });
+
+    closeBtn?.addEventListener('click', () => {
+      sidebar.setAttribute('data-mobile-open', 'false');
+      if (window.innerWidth > 1024) {
+        shell.setAttribute('data-sidebar-collapsed', 'true');
+      }
+    });
+
+    if (resizer) {
+      let dragging = false;
+      resizer.addEventListener('mousedown', (e) => {
+        dragging = true;
+        resizer.classList.add('is-dragging');
+        e.preventDefault();
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const shellLeft = shell.getBoundingClientRect().left;
+        const nextWidth = Math.max(200, Math.min(380, e.clientX - shellLeft));
+        shell.style.setProperty('--doc-sidebar-width', `${nextWidth}px`);
+      });
+      document.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        resizer.classList.remove('is-dragging');
+      });
+    }
+  })();
+</script>

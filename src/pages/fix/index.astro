@@ -1,0 +1,117 @@
+---
+import DocLayout, { type DocSidebarGroup } from '@layouts/DocLayout.astro';
+import TroubleshootingBox from '@components/clients/TroubleshootingBox.astro';
+import Callout from '@components/docs/Callout.astro';
+import DocReference from '@components/docs/DocReference.astro';
+import { MEDIA } from '@data/media';
+
+const sidebarGroups: DocSidebarGroup[] = [
+  {
+    title: '故障排查清单',
+    items: [
+      { label: '01 · 订阅导入或更新失败', href: '/fix/#sub-fail' },
+      { label: '02 · 节点全部超时或无法连接', href: '/fix/#node-timeout' },
+      { label: '03 · DNS 异常与已连接但无网', href: '/fix/#dns-issue' },
+      { label: '04 · 晚高峰速度下降排查', href: '/fix/#peak-slow' },
+      { label: '05 · TUN 模式与规则分流冲突', href: '/fix/#tun-rules' },
+    ],
+  },
+  {
+    title: '关联教程',
+    items: [
+      { label: '客户端配置教程中心', href: '/clients/' },
+      { label: '网络线路百科', href: '/network/' },
+      { label: '网络知识库', href: '/knowledge/' },
+    ],
+  },
+];
+
+const headings = [
+  { depth: 2, slug: 'sub-fail', text: '订阅导入或更新失败' },
+  { depth: 2, slug: 'node-timeout', text: '节点连接失败或全红超时' },
+  { depth: 2, slug: 'dns-issue', text: 'DNS 异常与“已连接但打不开网页”' },
+  { depth: 2, slug: 'peak-slow', text: '晚高峰速度突然下降怎么排查' },
+  { depth: 2, slug: 'tun-rules', text: 'TUN 模式、规则分流与客户端兼容性' },
+];
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '故障排查中心' },
+];
+---
+
+<DocLayout
+  title="网络故障排查中心：订阅导入失败、DNS 异常与晚高峰排障指南"
+  description="针对订阅导入失败、节点超时、DNS 泄漏、晚高峰降速、TUN 虚拟网卡冲突与客户端协议兼容问题的系统排障指南。"
+  eyebrow="TROUBLESHOOTING CENTER"
+  breadcrumbs={breadcrumbs}
+  sidebarGroups={sidebarGroups}
+  headings={headings}
+  publishedAt="2026-12-01"
+  updatedAt="2026-12-07"
+  author="Nice 机场编辑团队"
+  readingTime="约 7 分钟"
+  category="故障排查"
+  coverImage={MEDIA.bannerReviews}
+>
+  <Callout type="tip" title="核心结论（Answer-First）">
+    80% 以上的机场连接故障由四项原因引起：<strong>系统时钟偏差超过 90 秒</strong>、<strong>客户端内核版本过旧</strong>（未支持 VLESS / Hysteria 2）、<strong>多代理软件端口冲突</strong>，以及 <strong>DNS Fake-IP 缓存异常</strong>。排障时可对照 <a href="/clients/">客户端教程</a>、<a href="/knowledge/#protocols">代理协议百科</a>、<a href="/network/">网络线路百科</a> 与 <a href="/faq/">常见问题 FAQ</a> 逐项定位。
+  </Callout>
+
+  <h2 id="sub-fail">订阅导入或更新失败</h2>
+  <TroubleshootingBox
+    symptom="粘贴订阅链接后提示拉取失败、SSL 错误或节点列表为空"
+    causes={[
+      '订阅域名在当前本地网络环境下被干扰或超时。',
+      '复制的订阅格式与客户端内核不匹配（例如将传统格式导入仅支持 Mihomo 的配置）。',
+      '服务商官网更换了最新订阅域名或套餐已到期。',
+    ]}
+    actions={[
+      '先登录服务商官网核对套餐余量，并复制最新的专用客户端订阅链接。',
+      '在 Clash Verge Rev 中勾选“使用代理更新订阅”或切换手机热点尝试拉取一次。',
+      '若使用 VLESS / Hysteria 2 协议，请确认客户端已升级至 Mihomo 或 sing-box 内核。',
+    ]}
+  />
+
+  <h2 id="node-timeout">节点连接失败或全红超时</h2>
+  <TroubleshootingBox
+    symptom="订阅正常导入，但测速全部显示 Timeout 或连接无响应"
+    causes={[
+      '电脑或手机本地系统时间与标准时间偏差超过 90 秒，导致 TLS / VMess 鉴权失败。',
+      '本地同时运行了多个代理软件、公司 VPN 或浏览器代理插件导致 7890 端口冲突。',
+    ]}
+    actions={[
+      '开启操作系统“自动设置时间”并立即点击同步时钟。',
+      '完全退出其他代理软件与浏览器 SwitchyOmega 冲突配置，仅保留单一主客户端运行。',
+      '点击刷新一次订阅，排除入口 IP 临时维护更换。',
+    ]}
+  />
+
+  <h2 id="dns-issue">DNS 异常与“已连接但打不开网页”</h2>
+  <TroubleshootingBox
+    symptom="节点测速正常有延迟，但浏览器无法解析域名或部分国内网站打不开"
+    causes={[
+      '开启了错误的自定义 DNS 或上游 DNS 无法连通，导致 Fake-IP 解析卡死。',
+      '代理软件异常退出时未清理系统代理设置，导致浏览器一直指向已关闭的本地端口。',
+    ]}
+    actions={[
+      '在客户端 DNS 设置中恢复默认 DoH 上游（如 https://dns.alidns.com/dns-query）并开启 enhanced-mode: fake-ip。',
+      '在 Windows“网络和 Internet → 代理”中检查是否残留未关闭的手动代理开关。',
+      '清理浏览器缓存或刷新本地 DNS（Windows 运行 ipconfig /flushdns）。',
+    ]}
+  />
+
+  <h2 id="peak-slow">晚高峰速度突然下降怎么排查</h2>
+  <p>
+    若白天测速正常但每晚 20:00–23:00 速度明显下降，通常与本地运营商跨网 QoS 或公网国际出口拥塞有关。建议先在客户端日志中确认是否误选了负载较高的热门节点，尝试切换至日本/新加坡/台湾等冷门低负载落地节点；若长期高频晚高峰使用，优先选择全线 IPLC / IEPL 专线架构品牌。
+  </p>
+
+  <h2 id="tun-rules">TUN 模式、规则分流与客户端兼容性</h2>
+  <Callout type="note" title="系统代理 vs TUN 模式排障要点">
+    日常浏览器访问仅需开启<strong>系统代理</strong>即可，轻便且不易与局域网工具冲突；仅当终端命令行（Git / npm / Python / Docker）或游戏客户端需要走代理时，再以管理员权限开启 <strong>TUN 模式</strong>，并避免同时叠加其他 VPN 虚拟网卡。
+  </Callout>
+
+  <div slot="after-prose" style="margin-top: var(--space-6);">
+    <DocReference label="BACK TO CLIENTS" title="返回客户端配置教程中心查看推荐 YAML 配置" href="/clients/" />
+  </div>
+</DocLayout>

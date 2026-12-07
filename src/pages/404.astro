@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="页面未找到 (404)" description="你访问的页面不存在或已迁移。">
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="card" style="padding: var(--space-12); text-align: center;">
+        <span class="eyebrow">ERROR 404</span>
+        <h1 class="h2" style="margin-top: var(--space-3);">未找到对应页面</h1>
+        <p style="margin-top: var(--space-4); color: var(--color-text-secondary);">
+          你访问的链接可能已变更，或当前内容尚在规划中。可以通过首页或站内搜索继续浏览。
+        </p>
+        <div class="cluster" style="justify-content: center; margin-top: var(--space-6);">
+          <a href="/" class="btn btn--primary">返回首页</a>
+          <a href="/search/" class="btn btn--secondary">前往站内搜索</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

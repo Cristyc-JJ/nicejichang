@@ -1,0 +1,112 @@
+---
+import DocLayout, { type DocSidebarGroup } from '@layouts/DocLayout.astro';
+import InteractiveDataTable from '@components/docs/InteractiveDataTable.astro';
+import DiagramBox from '@components/docs/DiagramBox.astro';
+import Callout from '@components/docs/Callout.astro';
+import DocReference from '@components/docs/DocReference.astro';
+import { MEDIA } from '@data/media';
+
+const sidebarGroups: DocSidebarGroup[] = [
+  {
+    title: '网络线路百科目录',
+    items: [
+      { label: '01 · 四类核心跨境线路对比', href: '/network/#routes' },
+      { label: '02 · 专线与公网中转本质区别', href: '/network/#dedicated-vs-transit' },
+      { label: '03 · 延迟、丢包与抖动指标', href: '/network/#metrics' },
+      { label: '04 · 常见节点地区选型建议', href: '/network/#regions' },
+    ],
+  },
+  {
+    title: '关联页面',
+    items: [
+      { label: '网络知识库与协议百科', href: '/knowledge/' },
+      { label: '客户端配置教程中心', href: '/clients/' },
+      { label: '12 家品牌横向对比', href: '/compare/' },
+    ],
+  },
+];
+
+const headings = [
+  { depth: 2, slug: 'routes', text: 'IPLC / IEPL / CN2 GIA / BGP 四类核心线路解析' },
+  { depth: 2, slug: 'dedicated-vs-transit', text: '专线与公网中转的本质区别' },
+  { depth: 2, slug: 'metrics', text: '读懂延迟（RTT）、丢包率与网络抖动' },
+  { depth: 2, slug: 'regions', text: '节点地区选型建议（港/日/新/台/美）' },
+];
+
+const routeHeaders = ['线路类型', '传输本质', '晚高峰稳定性', '典型 RTT 延迟（华南/华东）', '适用场景'];
+const routeRows = [
+  [{ text: 'IPLC 国际私有租用线路' }, { text: '点对点物理层内网专线，不走公网出口' }, { text: '极高（几乎无公网拥塞）' }, { text: '10 – 25 ms（香港）' }, { text: '晚高峰主力办公、SSH、低延迟游戏' }],
+  [{ text: 'IEPL 以太网国际专线' }, { text: '二层以太网内网专线，常搭配国内 BGP 入口' }, { text: '很高（极低丢包与抖动）' }, { text: '12 – 28 ms（香港）' }, { text: '办公主力、4K 影音、跨服联机' }],
+  [{ text: 'CN2 GIA 精品公网直连' }, { text: '电信 59.43 精品骨干网，具备高优先级 QoS' }, { text: '高（电信宽带表现最佳）' }, { text: '38 – 145 ms（亚太/美西）' }, { text: '电信宽带直连与欧美业务访问' }],
+  [{ text: 'BGP 多线公网中转' }, { text: '国内多线 BGP 机房聚合流量转发至海外' }, { text: '中等（视上游带宽余量）' }, { text: '45 – 180 ms' }, { text: '预算友好型日常浏览与轻办公' }],
+];
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '网络线路百科' },
+];
+---
+
+<DocLayout
+  title="网络线路百科 · IPLC / IEPL / CN2 GIA / BGP 详解"
+  description="全面拆解跨境网络服务中常见的 IPLC、IEPL、CN2 GIA 与 BGP 中转架构差异，解读延迟、丢包、抖动与地区选择策略。"
+  eyebrow="NETWORK ENCYCLOPEDIA"
+  breadcrumbs={breadcrumbs}
+  sidebarGroups={sidebarGroups}
+  headings={headings}
+  publishedAt="2026-12-01"
+  updatedAt="2026-12-07"
+  author="Nice 机场编辑团队"
+  readingTime="约 7 分钟"
+  category="网络线路百科"
+  coverImage={MEDIA.bannerRanking}
+>
+  <Callout type="tip" title="核心结论（Answer-First）">
+    追求晚高峰稳定与低丢包优先选择 <strong>IPLC / IEPL 内网专线</strong>；预算有限的日常浏览可考虑多线 <strong>BGP 中转</strong>。想对比 12 家机场的实际线路架构与月付起步价，请查看 <a href="/ranking/">2026 机场排行榜</a> 与 <a href="/compare/">品牌横向对比</a>；想进一步了解协议搭配或晚高峰排障，请查阅 <a href="/knowledge/#protocols">协议百科</a> 与 <a href="/fix/">故障排查中心</a>。
+  </Callout>
+
+  <h2 id="routes">IPLC / IEPL / CN2 GIA / BGP 四类核心线路解析</h2>
+  <InteractiveDataTable
+    title="四类常见跨境传输线路对比表"
+    headers={routeHeaders}
+    rows={routeRows}
+    caption="IPLC、IEPL、CN2 GIA 与 BGP 线路特性对比"
+  />
+
+  <DiagramBox title="跨境传输路径结构示意图（点击可放大 Panzoom）">
+    <svg viewBox="0 0 680 170" width="680" height="170" fill="none" role="img" aria-label="IPLC IEPL 与公网中转路径对比图" style="width: 100%; height: auto;">
+      <rect x="12" y="18" width="656" height="62" rx="14" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4" />
+      <text x="32" y="44" fill="#1D4ED8" font-size="12" font-weight="700">IPLC / IEPL 专线路径</text>
+      <text x="32" y="65" fill="#334155" font-size="11">本地宽带 → 国内 BGP 入口 ═══ 跨境内网专线（绕过公网拥塞）═══▶ 香港 / 日本 / 新加坡落地</text>
+
+      <rect x="12" y="96" width="656" height="62" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" />
+      <text x="32" y="122" fill="#0F172A" font-size="12" font-weight="700">普通公网中转路径</text>
+      <text x="32" y="143" fill="#475569" font-size="11">本地宽带 → 国内中转机房 ─ ─ 国际公网出口（晚高峰易排队拥塞）─ ─▶ 海外落地服务器</text>
+    </svg>
+  </DiagramBox>
+
+  <h2 id="dedicated-vs-transit">专线与公网中转的本质区别</h2>
+  <p>
+    公网中转依赖运营商普通国际出口，在晚高峰（20:00–23:00）出口拥塞时容易出现高丢包和速率骤降；而 <strong>IPLC / IEPL 专线</strong>通过点对点内网链路跨境，绕过公网拥塞瓶颈，因此在晚高峰稳定性、实时通话与 SSH 交互体验上显著优于普通公网线路。
+  </p>
+
+  <h2 id="metrics">读懂延迟（RTT）、丢包率与网络抖动</h2>
+  <ul>
+    <li><strong>延迟（Latency / RTT）</strong>：数据包往返一次耗时。香港通常 15–40ms，日本/新加坡 50–90ms，美西 130–180ms。</li>
+    <li><strong>丢包率（Packet Loss）</strong>：传输中丢失的数据包比例。丢包超过 2% 会导致 TCP 频繁重传、网页加载卡顿与视频缓冲。</li>
+    <li><strong>抖动（Jitter）</strong>：延迟的波动幅度。即使平均延迟低，若抖动剧烈，视频会议与联机游戏仍会出现明显卡顿。</li>
+  </ul>
+
+  <h2 id="regions">节点地区选型建议（港/日/新/台/美）</h2>
+  <Callout type="tip" title="按业务场景匹配落地地区">
+    <ul style="list-style: disc; padding-left: 1.2rem;">
+      <li><strong>日常高速网页 / 4K YouTube</strong>：优先香港、新加坡、台湾、日本低延迟节点。</li>
+      <li><strong>ChatGPT / Claude / Gemini 等 AI 服务</strong>：优先美国、日本、新加坡节点，避开香港节点。</li>
+      <li><strong>跨服游戏</strong>：按游戏服务器所在大区（如日服、韩服、亚服）就近选择低抖动 IEPL 节点。</li>
+    </ul>
+  </Callout>
+
+  <div slot="after-prose" style="margin-top: var(--space-6);">
+    <DocReference label="NEXT · 品牌筛选" title="查看采用全线 IPLC 与 IEPL 专线的 12 家品牌对比" href="/compare/" />
+  </div>
+</DocLayout>

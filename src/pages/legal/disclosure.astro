@@ -1,0 +1,35 @@
+---
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+import { SITE } from '@data/site';
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '商业推广披露' },
+];
+---
+
+<CategoryLayout
+  title="商业推广披露"
+  description={`${SITE.name}（${SITE.domain}）关于推广链接、编辑独立性与内容透明度的公开承诺。`}
+  eyebrow="LEGAL · DISCLOSURE"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section section--compact">
+    <div class="container container--narrow">
+      <div class="prose" style="max-width: 100%;">
+        <h2>1. 商业推广与联盟链接声明</h2>
+        <p>
+          本站部分链接包含商业推广关系。当用户通过相关链接注册或购买服务时，本站可能获得推广佣金。推荐展示顺序与客观性能排名不是同一概念。
+        </p>
+        <h2>2. 编辑内容独立性</h2>
+        <p>
+          任何商业合作均不会影响评测文章的优缺点记录、静态套餐价格展示的准确性，也不会换取虚假测速数据、虚构购买人数或隐瞒服务异常。
+        </p>
+        <h2>3. 集中维护与核验机制</h2>
+        <p>
+          全站 12 家机场品牌的推广注册链接均在统一数据库中集中维护，并附带最后核验日期与 <code>rel="noopener noreferrer nofollow sponsored"</code> 安全属性。
+        </p>
+      </div>
+    </div>
+  </section>
+</CategoryLayout>

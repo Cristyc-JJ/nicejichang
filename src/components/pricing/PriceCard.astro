@@ -1,0 +1,81 @@
+---
+interface Props {
+  brandName?: string;
+  brandSlug?: string;
+  name: string;
+  price: string;
+  cycle: string;
+  traffic: string;
+  devices: string;
+  features: string[];
+  highlighted?: boolean;
+  isDemo?: boolean;
+}
+
+const {
+  brandName,
+  brandSlug,
+  name,
+  price,
+  cycle,
+  traffic,
+  devices,
+  features,
+  highlighted = false,
+  isDemo = true,
+} = Astro.props;
+---
+
+<article class={highlighted ? 'price-card price-card--highlighted reveal' : 'price-card reveal'}>
+  <div>
+    <div class="between" style="gap: 0.5rem;">
+      <div>
+        {brandName && (
+          <div class="caption" style="margin-bottom: 0.2rem;">
+            {brandSlug ? <a href={`/brands/${brandSlug}/`}>{brandName}</a> : brandName}
+          </div>
+        )}
+        <h3 class="h4">{name}</h3>
+      </div>
+      <div class="cluster" style="gap: 0.3rem;">
+        {highlighted && <span class="badge badge--accent">标准档位</span>}
+        {isDemo && <span class="badge badge--demo">DEMO</span>}
+      </div>
+    </div>
+
+    <div class="price-card__amount">
+      <span class="price-card__number">{price}</span>
+      <span class="price-card__period">{cycle}</span>
+    </div>
+
+    <div class="brand-card__specs" style="margin-top: var(--space-4);">
+      <div>
+        <div class="spec-cell__label">周期流量</div>
+        <div class="spec-cell__value tabular-nums">{traffic}</div>
+      </div>
+      <div>
+        <div class="spec-cell__label">在线设备</div>
+        <div class="spec-cell__value tabular-nums">{devices}</div>
+      </div>
+    </div>
+
+    <ul class="price-card__features" style="margin-top: var(--space-4);">
+      {features.map((feat) => (
+        <li class="price-card__feature">
+          <span class="price-card__check" aria-hidden="true">✓</span>
+          <span>{feat}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="cluster" style="justify-content: space-between;">
+    {brandSlug ? (
+      <a href={`/brands/${brandSlug}/`} class="btn btn--secondary btn--sm" style="width: 100%;">
+        查看所属品牌档案 →
+      </a>
+    ) : (
+      <span class="caption">静态参数展示 · 无动态排序</span>
+    )}
+  </div>
+</article>

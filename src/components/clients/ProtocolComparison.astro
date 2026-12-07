@@ -1,0 +1,40 @@
+---
+import InteractiveDataTable from '@components/docs/InteractiveDataTable.astro';
+
+const headers = ['协议名称', '传输层', '核心特点', '典型客户端支持'];
+
+const rows = [
+  [
+    { text: 'Shadowsocks (SS)' },
+    { text: 'TCP / UDP' },
+    { text: '生态最广、轻量低开销，常搭配中转/专线使用' },
+    { text: '几乎全平台客户端' },
+  ],
+  [
+    { text: 'Trojan' },
+    { text: 'TCP (TLS)' },
+    { text: '基于标准 TLS 特征，兼容性与稳定性均衡' },
+    { text: 'Mihomo / Shadowrocket / Stash / sing-box' },
+  ],
+  [
+    { text: 'VLESS (Reality)' },
+    { text: 'TCP / UDP' },
+    { text: '新一代轻量化无额外加密开销协议，支持 Reality' },
+    { text: 'Mihomo / sing-box / Shadowrocket' },
+  ],
+  [
+    { text: 'Hysteria2' },
+    { text: 'QUIC (UDP)' },
+    { text: '弱网丢包环境下吞吐表现突出，受运营商 UDP QoS 影响需实测' },
+    { text: 'Mihomo / sing-box / Shadowrocket' },
+  ],
+];
+---
+
+<InteractiveDataTable
+  title="常见代理协议特性横向对照"
+  headers={headers}
+  rows={rows}
+  searchable={false}
+  caption="常见代理协议传输层、特点与客户端兼容性对照"
+/>

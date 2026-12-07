@@ -1,0 +1,51 @@
+---
+interface Props {
+  publishedAt: string;
+  updatedAt: string;
+  author: string;
+  readingTime?: string;
+  category?: string;
+  isDemo?: boolean;
+}
+
+const {
+  publishedAt,
+  updatedAt,
+  author,
+  readingTime,
+  category,
+  isDemo = false,
+} = Astro.props;
+---
+
+<div class="article-meta">
+  <div class="article-meta__item">
+    <span class="article-meta__label">作者 / 编校</span>
+    <span class="article-meta__value">{author}</span>
+  </div>
+  <div class="article-meta__item">
+    <span class="article-meta__label">发布日期</span>
+    <time class="article-meta__value tabular-nums" datetime={publishedAt}>{publishedAt}</time>
+  </div>
+  <div class="article-meta__item">
+    <span class="article-meta__label">最近更新</span>
+    <time class="article-meta__value tabular-nums" datetime={updatedAt}>{updatedAt}</time>
+  </div>
+  {readingTime && (
+    <div class="article-meta__item">
+      <span class="article-meta__label">预计阅读</span>
+      <span class="article-meta__value">{readingTime}</span>
+    </div>
+  )}
+  {category && (
+    <div class="article-meta__item">
+      <span class="article-meta__label">归属栏目</span>
+      <span class="article-meta__value">{category}</span>
+    </div>
+  )}
+  {isDemo && (
+    <div style="margin-left: auto;">
+      <span class="badge badge--demo">DEMO 模板示例</span>
+    </div>
+  )}
+</div>

@@ -1,0 +1,155 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import FAQAccordion from '@components/common/FAQAccordion.astro';
+import RelatedArticles from '@components/article/RelatedArticles.astro';
+import { MEDIA } from '@data/media';
+import { buildFAQSchema } from '@utils/seo';
+
+export async function getStaticPaths() {
+  const reviews = (await getCollection('reviews')).sort((a, b) =>
+    a.data.publishedAt.localeCompare(b.data.publishedAt)
+  );
+  return reviews.map((review, index) => ({
+    params: { slug: review.id },
+    props: {
+      review,
+      allReviews: reviews,
+      prevReview: index > 0 ? reviews[index - 1] : null,
+      nextReview: index < reviews.length - 1 ? reviews[index + 1] : null,
+    },
+  }));
+}
+
+const { review, allReviews, prevReview, nextReview } = Astro.props;
+const { Content, headings } = await render(review);
+const guides = await getCollection('guides');
+
+const relatedItems = [
+  ...allReviews
+    .filter((r) => r.id !== review.id)
+    .map((r) => ({
+      title: r.data.title,
+      summary: r.data.summary,
+      href: `/reviews/${r.id}/`,
+      category: '深度评测',
+      date: r.data.updatedAt,
+      readingTime: r.data.readingTime,
+      isDemo: r.data.isDemo,
+    })),
+  ...guides.slice(0, 2).map((g) => ({
+    title: g.data.title,
+    summary: g.data.summary,
+    href: `/guides/${g.id}/`,
+    category: g.data.category,
+    date: g.data.updatedAt,
+    readingTime: g.data.readingTime,
+    isDemo: g.data.isDemo,
+  })),
+];
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '深度评测', href: '/reviews/' },
+  { label: review.data.brandName },
+];
+
+const faqSchema = review.data.faqs.length ? buildFAQSchema(review.data.faqs) : null;
+---
+
+<ArticleLayout
+  title={review.data.title}
+  description={review.data.summary}
+  eyebrow="DEEP REVIEW"
+  breadcrumbs={breadcrumbs}
+  publishedAt={review.data.publishedAt}
+  updatedAt={review.data.updatedAt}
+  author={review.data.author}
+  readingTime={review.data.readingTime}
+  category={review.data.verdictLabel}
+  isDemo={review.data.isDemo}
+  headings={headings}
+  coverImage={MEDIA.bannerReviews}
+  prevArticle={prevReview ? { title: prevReview.data.title, href: `/reviews/${prevReview.id}/` } : null}
+  nextArticle={nextReview ? { title: nextReview.data.title, href: `/reviews/${nextReview.id}/` } : null}
+  schemas={[faqSchema]}
+>
+  <div slot="before-prose" class="card" style="margin-bottom: var(--space-6); border-left: 4px solid var(--color-accent);">
+    <div class="between" style="margin-bottom: var(--space-3);">
+      <span class="eyebrow">REVIEW SNAPSHOT · 评测概要</span>
+      <a href={`/brands/${review.data.brandSlug}/`} class="btn btn--secondary btn--sm">查看品牌档案 →</a>
+    </div>
+    <div class="grid grid--3" style="gap: var(--space-4);">
+      <div>
+        <div class="data-label">评测对象</div>
+        <div style="margin-top: 4px; font-weight: 650;">{review.data.brandName}</div>
+      </div>
+      <div>
+        <div class="data-label">线路架构</div>
+        <div style="margin-top: 4px; font-weight: 650;">{review.data.routeSummary}</div>
+      </div>
+      <div>
+        <div class="data-label">参考价格</div>
+        <div class="tabular-nums" style="margin-top: 4px; font-weight: 650;">{review.data.priceSummary}</div>
+      </div>
+    </div>
+  </div>
+
+  <Content />
+
+  <div slot="after-prose" class="stack-lg" style="margin-top: var(--space-8);">
+    <div class="pros-cons">
+      <div class="pros-cons__box pros-cons__box--pros">
+        <h2 class="h4">评测优点汇总（模板）</h2>
+        <ul class="pros-cons__list">
+          {review.data.pros.map((item) => (
+            <li>+ {item}</li>
+          ))}
+        </ul>
+      </div>
+      <div class="pros-cons__box pros-cons__box--cons">
+        <h2 class="h4">评测不足与局限（模板）</h2>
+        <ul class="pros-cons__list">
+          {review.data.cons.map((item) => (
+            <li>− {item}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="h4">适用场景边界</h2>
+      <ul class="cluster" style="margin-top: var(--space-3);">
+        {review.data.scenarios.map((sc) => (
+          <li class="badge badge--accent">{sc}</li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="card card--dark">
+      <span class="eyebrow" style="color: #7DD3FC;">EDITORIAL VERDICT</span>
+      <h2 class="h4" style="color: #FFFFFF; margin-top: 0.4rem;">编辑部总结结论</h2>
+      <p style="margin-top: var(--space-3); font-size: var(--text-sm); color: var(--color-dark-secondary); line-height: var(--leading-relaxed);">
+        {review.data.conclusion}
+      </p>
+    </div>
+
+    {review.data.faqs.length > 0 && (
+      <div>
+        <h2 class="h3" style="margin-bottom: var(--space-4);">评测相关 FAQ</h2>
+        <FAQAccordion items={review.data.faqs} openFirst={true} />
+      </div>
+    )}
+  </div>
+
+  <div slot="sidebar" class="card">
+    <span class="data-label">LINKED BRAND</span>
+    <h3 class="h4" style="margin-top: 0.35rem;">{review.data.brandName}</h3>
+    <p class="caption" style="margin-top: 0.35rem;">查看完整静态套餐表、协议支持与档案变更记录。</p>
+    <a href={`/brands/${review.data.brandSlug}/`} class="btn btn--primary btn--sm" style="margin-top: var(--space-4); width: 100%;">
+      打开品牌档案页 →
+    </a>
+  </div>
+
+  <RelatedArticles slot="below-article" title="更多评测与技术指南" items={relatedItems} />
+</ArticleLayout>

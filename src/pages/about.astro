@@ -1,0 +1,44 @@
+---
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+import { SITE } from '@data/site';
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '关于我们' },
+];
+---
+
+<CategoryLayout
+  title="关于 Nice 机场"
+  description="我们希望以独立科技编辑部与结构化数据媒体的方式，长期建设一个清晰、克制、可查证的中文网络服务资料库。"
+  eyebrow="ABOUT EDITORIAL"
+  breadcrumbs={breadcrumbs}
+  stats={[
+    { label: '正式域名', value: SITE.domain },
+    { label: '设计定位', value: 'Tech Editorial' },
+    { label: '当前阶段', value: '第一阶段框架' },
+    { label: '技术架构', value: 'Astro Static' },
+  ]}
+>
+  <section class="section section--compact">
+    <div class="container container--narrow">
+      <div class="prose" style="max-width: 100%;">
+        <h2>编辑部定位与原则</h2>
+        <p>
+          <strong>{SITE.name}（{SITE.domain}）</strong>旨在解决网络服务评测领域常见的“信息碎片化、参数不透明、榜单无依据”问题。全站坚持以下四项基本原则：
+        </p>
+        <ul>
+          <li><strong>真实核验优先</strong>：不伪造品牌资料、不虚构测速数字、不编造用户评价或虚假购买通知。</li>
+          <li><strong>静态透明展示</strong>：套餐价格与权益采用静态卡片与对照表，拒绝黑箱智能推荐与诱导式动态排序。</li>
+          <li><strong>内容与推广分离</strong>：如存在官方推广链接或合作关系，将在《商业推广披露》与对应页面显著标注。</li>
+          <li><strong>长期可维护工程</strong>：基于 Astro 静态生成、Content Collections 与原生模块化 CSS，保障极速加载与长期扩展性。</li>
+        </ul>
+
+        <h2>阶段规划说明</h2>
+        <p>
+          当前为第一阶段建设成果，核心交付物为全站品牌视觉、模块化 CSS 设计系统、完整页面模板、SEO 技术基础以及 Pagefind 静态搜索。待框架验收通过后，再进入第二阶段的真实品牌建档、深度评测与技术教程生产。
+        </p>
+      </div>
+    </div>
+  </section>
+</CategoryLayout>

@@ -1,0 +1,57 @@
+---
+import { MAIN_NAV } from '@data/navigation';
+import MegaMenu from './MegaMenu.astro';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+function isActive(href: string, children?: Array<{ href: string }>): boolean {
+  if (href === '/') return currentPath === '/';
+  const baseHref = href.split('#')[0];
+  if (currentPath.startsWith(baseHref) && baseHref !== '/') return true;
+  if (children) {
+    return children.some((c) => {
+      const ch = c.href.split('#')[0];
+      return ch !== '/' && currentPath.startsWith(ch);
+    });
+  }
+  return false;
+}
+---
+
+<nav class="main-nav" aria-label="主导航">
+  {MAIN_NAV.map((item, idx) => (
+    <div class="nav-item" data-dropdown-item={item.children ? `nav-dd-${idx}` : undefined} data-open="false">
+      {item.children ? (
+        <>
+          <button
+            type="button"
+            class="nav-link"
+            data-dropdown-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+            aria-controls={`nav-dd-${idx}`}
+            aria-current={isActive(item.href, item.children) ? 'page' : undefined}
+          >
+            <span>{item.label}</span>
+            <svg class="nav-link__chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <MegaMenu id={`nav-dd-${idx}`} title={item.megaTitle} items={item.children} currentPath={currentPath} />
+        </>
+      ) : (
+        <a
+          href={item.href}
+          class="nav-link"
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          <span>{item.label}</span>
+        </a>
+      )}
+    </div>
+  ))}
+</nav>

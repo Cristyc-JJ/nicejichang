@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import { AIRPORTS } from '@data/airports';
+
+const [demoBrands, reviews, guides] = await Promise.all([
+  getCollection('brands'),
+  getCollection('reviews'),
+  getCollection('guides'),
+]);
+
+const fallbackIndex = [
+  ...AIRPORTS.map((a) => ({
+    title: `${a.name}（${a.recommendationTier}）`,
+    url: `/brands/${a.slug}/`,
+    type: a.ranking ? `品牌档案 · TOP ${a.ranking}` : '品牌档案',
+    summary: a.shortDescription,
+  })),
+  ...reviews.map((r) => ({
+    title: r.data.title,
+    url: `/reviews/${r.id}/`,
+    type: '深度评测',
+    summary: r.data.summary,
+  })),
+  ...guides.map((g) => ({
+    title: g.data.title,
+    url: `/guides/${g.id}/`,
+    type: `网络指南 · ${g.data.category}`,
+    summary: g.data.summary,
+  })),
+  ...demoBrands.map((b) => ({
+    title: b.data.name,
+    url: `/brands/${b.id}/`,
+    type: '第一阶段 DEMO 档案',
+    summary: b.data.summary,
+  })),
+  { title: '机场推荐总览', url: '/recommend/', type: '核心栏目', summary: 'TOP 3 梯队与 12 家机场品牌选型入口' },
+  { title: '机场排行榜', url: '/ranking/', type: '核心栏目', summary: 'TOP 1 边缘节点 / TOP 2 极连云 / TOP 3 光年梯及 12 家对比' },
+  { title: '12 家品牌横向对比', url: '/compare/', type: '核心栏目', summary: '月付、年付、线路、节点、协议与优惠码一站式对比' },
+  { title: '套餐价格与优惠码中心', url: '/plans/', type: '核心栏目', summary: '按月付 → 季付 → 半年付 → 年付 → 一次性分列对照' },
+  { title: '网络知识库与协议百科', url: '/knowledge/', type: '知识百科', summary: '机场原理、流量倍率及 SS/Trojan/VLESS/REALITY/Hysteria2 协议百科' },
+  { title: '网络线路百科', url: '/network/', type: '知识百科', summary: 'IPLC / IEPL / CN2 GIA / BGP 线路解析与延迟丢包指南' },
+  { title: '网络故障排查中心', url: '/fix/', type: '知识百科', summary: '订阅导入失败、节点超时、DNS 异常与 TUN 模式排障' },
+  { title: '客户端配置教程中心', url: '/clients/', type: '技术教程', summary: 'Clash Verge Rev / Mihomo / Shadowrocket / sing-box 配置' },
+  { title: '常见问题 FAQ', url: '/faq/', type: '帮助中心', summary: '关于套餐排序、优惠码使用与商业推广披露的常见问答' },
+];
+---
+
+<dialog class="search-dialog" id="search-dialog" aria-label="站内搜索">
+  <div class="search-dialog__head">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="color: var(--color-text-muted); flex-shrink: 0;">
+      <circle cx="9" cy="9" r="6.25" stroke="currentColor" stroke-width="1.75" />
+      <path d="M14 14L18 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+    </svg>
+    <input
+      type="search"
+      id="search-dialog-input"
+      class="search-dialog__input"
+      placeholder="搜索 12 家机场品牌（如边缘节点、极连云、光年梯）、评测或 Clash 教程..."
+      autocomplete="off"
+    />
+    <button type="button" class="btn btn--ghost btn--sm" data-close-search aria-label="关闭搜索">
+      ESC
+    </button>
+  </div>
+  <div class="search-dialog__body">
+    <div id="search-dialog-status" class="caption" style="margin-bottom: 0.75rem;">
+      支持 Pagefind 静态全文索引与 12 家品牌即时检索。
+    </div>
+    <div id="search-dialog-results" class="stack-sm"></div>
+    <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center;">
+      <span class="caption">提示：按 Ctrl + K 快速唤起</span>
+      <a href="/search/" class="caption" style="color: var(--color-accent-hover); font-weight: 600;">
+        进入完整搜索页 →
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<script define:vars={{ fallbackIndex }}>
+  window.__NICE_SEARCH_INDEX__ = fallbackIndex;
+</script>

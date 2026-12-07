@@ -1,0 +1,21 @@
+---
+interface Props {
+  label: string;
+  title: string;
+  href: string;
+  description?: string;
+}
+
+const { label, title, href, description } = Astro.props;
+---
+
+<a href={href} class="card card--interactive" style="display: block; margin-block: 1rem; padding: var(--space-4) var(--space-5);">
+  <div class="between">
+    <div>
+      <span class="data-label" style="color: var(--color-accent);">{label}</span>
+      <div style="font-weight: 650; margin-top: 2px;">{title}</div>
+      {description && <p class="caption" style="margin-top: 4px;">{description}</p>}
+    </div>
+    <span style="color: var(--color-accent); font-weight: 700;">→</span>
+  </div>
+</a>

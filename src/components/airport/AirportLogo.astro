@@ -1,0 +1,16 @@
+---
+import BrandLogo from './BrandLogo.astro';
+
+interface Props {
+  src?: string;
+  name: string;
+  monogram?: string;
+  accentColor?: string;
+  href?: string;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const props = Astro.props;
+---
+
+<BrandLogo {...props} />

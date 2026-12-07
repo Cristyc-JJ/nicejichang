@@ -1,0 +1,108 @@
+---
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+import InteractiveDataTable from '@components/docs/InteractiveDataTable.astro';
+import SectionHeading from '@components/common/SectionHeading.astro';
+import BrandLogo from '@components/airport/BrandLogo.astro';
+import { AIRPORTS, AFFILIATE_DISCLOSURE_TEXT } from '@data/airports';
+import { PLANS } from '@data/plans';
+import { COUPONS } from '@data/coupons';
+
+const headers = ['品牌', '套餐名称', '月付', '季付', '半年付', '年付', '一次性', '流量', '倍率', '优惠码'];
+
+const rows = PLANS.map((p) => [
+  { text: p.brandName, href: `/brands/${p.brandSlug}/` },
+  { text: p.planName },
+  { text: p.monthlyPrice || '—' },
+  { text: p.quarterlyPrice || '—' },
+  { text: p.semiAnnualPrice || '—' },
+  { text: p.yearlyPrice || '—' },
+  { text: p.oneTimePrice || '—' },
+  { text: p.monthlyTraffic || p.yearlyTraffic || p.oneTimeTraffic || '以官网为准' },
+  { text: p.multiplier || '—' },
+  { text: p.couponCode, badge: 'badge--accent' },
+]);
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '套餐价格中心' },
+];
+---
+
+<CategoryLayout
+  title="套餐价格与优惠码中心"
+  description="统一从套餐数据库读取 12 家机场的完整价目表，严格按照 月付 → 季付 → 半年付 → 年付 → 一次性 分列展示，绝不将年付平均价冒充月付价。"
+  eyebrow="PRICING & COUPONS CENTER"
+  breadcrumbs={breadcrumbs}
+  stats={[
+    { label: '收录套餐', value: `${PLANS.length} 档` },
+    { label: '覆盖品牌', value: `${AIRPORTS.length} 家` },
+    { label: '可用优惠码', value: `${COUPONS.length} 枚` },
+    { label: '排序规则', value: '月→季→半年→年→一次性' },
+  ]}
+>
+  <section class="section section--compact">
+    <div class="container">
+      <SectionHeading
+        eyebrow="UNIFIED PLAN TABLE"
+        title="12 家机场全量套餐价格对照表"
+        description="支持输入品牌名、价格、流量或优惠码实时过滤，点击列标题可按需排序。"
+      />
+
+      <InteractiveDataTable
+        title="全站套餐数据库（静态透明分列）"
+        headers={headers}
+        rows={rows}
+        caption="12 家机场按月付、季付、半年付、年付、一次性分列价格表"
+      />
+
+      <div class="affiliate-disclosure-note" style="margin-top: var(--space-5);">
+        <strong>商业推广披露：</strong>{AFFILIATE_DISCLOSURE_TEXT}
+      </div>
+    </div>
+  </section>
+
+  <!-- Coupons Directory -->
+  <section class="section">
+    <div class="container">
+      <SectionHeading
+        eyebrow="OFFICIAL COUPONS"
+        title="12 家机场专属优惠码汇总"
+        description="结账时在对应官网输入以下优惠码，实际折扣以官网结算页实时生效为准。"
+      />
+
+      <div class="grid grid--3">
+        {COUPONS.map((c) => {
+          const brand = AIRPORTS.find((a) => a.slug === c.brandSlug)!;
+          return (
+            <article class="card card--interactive stack-sm">
+              <div class="between">
+                <div class="cluster" style="gap: 0.65rem;">
+                  <BrandLogo
+                    src={brand.logo.src}
+                    name={brand.name}
+                    monogram={brand.logo.monogram}
+                    accentColor={brand.logo.accentColor}
+                    href={`/brands/${brand.slug}/`}
+                    size="sm"
+                  />
+                  <div>
+                    <h3 class="h4"><a href={`/brands/${brand.slug}/`}>{brand.name}</a></h3>
+                    <span class="caption">{brand.enName}</span>
+                  </div>
+                </div>
+                <span class="badge badge--accent tabular-nums" style="font-size: 0.85rem;">{c.code}</span>
+              </div>
+              <p style="font-size: var(--text-xs); color: var(--color-text-secondary);">{c.discountSummary}</p>
+              <div class="between" style="padding-top: var(--space-3); border-top: 1px solid var(--color-border);">
+                <span class="caption">{c.terms}</span>
+                <a href={brand.affiliateUrl} target="_blank" rel="noopener noreferrer nofollow sponsored" class="btn btn--primary btn--sm">
+                  去使用 ↗
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</CategoryLayout>

@@ -1,0 +1,60 @@
+---
+import { getAirportBySlug, getAirportPlans } from '@data/airports';
+
+interface Props {
+  brand: string;
+}
+
+const { brand } = Astro.props;
+const airport = getAirportBySlug(brand);
+if (!airport) throw new Error(`[AirportPriceTable] 未找到品牌 slug: ${brand}`);
+
+const plans = getAirportPlans(brand);
+const hasQuarterly = plans.some((p) => Boolean(p.quarterlyPrice));
+const hasSemiAnnual = plans.some((p) => Boolean(p.semiAnnualPrice));
+const hasYearly = plans.some((p) => Boolean(p.yearlyPrice));
+const hasOneTime = plans.some((p) => Boolean(p.oneTimePrice));
+const hasMultiplier = plans.some((p) => Boolean(p.multiplier));
+---
+
+{plans.length > 0 && (
+  <div class="data-table-wrap" style="margin-block: 1.25rem;">
+    <table class="data-table">
+      <caption class="sr-only">{airport.name} 静态套餐价格表（按月付 → 季付 → 半年付 → 年付 → 一次性排序）</caption>
+      <thead>
+        <tr>
+          <th scope="col">套餐名称</th>
+          <th scope="col">月付</th>
+          {hasQuarterly && <th scope="col">季付</th>}
+          {hasSemiAnnual && <th scope="col">半年付</th>}
+          {hasYearly && <th scope="col">年付</th>}
+          {hasOneTime && <th scope="col">一次性</th>}
+          <th scope="col">流量配额</th>
+          {hasMultiplier && <th scope="col">倍率</th>}
+          <th scope="col">优惠码</th>
+        </tr>
+      </thead>
+      <tbody>
+        {plans.map((p) => {
+          const traffic = p.monthlyTraffic || p.yearlyTraffic || p.oneTimeTraffic || '以官网档位为准';
+          return (
+            <tr>
+              <td>
+                <strong>{p.planName}</strong>
+                {p.note && <div class="caption">{p.note}</div>}
+              </td>
+              <td class="tabular-nums">{p.monthlyPrice || '—'}</td>
+              {hasQuarterly && <td class="tabular-nums">{p.quarterlyPrice || '—'}</td>}
+              {hasSemiAnnual && <td class="tabular-nums">{p.semiAnnualPrice || '—'}</td>}
+              {hasYearly && <td class="tabular-nums">{p.yearlyPrice || '—'}</td>}
+              {hasOneTime && <td class="tabular-nums">{p.oneTimePrice || '—'}</td>}
+              <td class="tabular-nums">{traffic}</td>
+              {hasMultiplier && <td class="tabular-nums">{p.multiplier || '—'}</td>}
+              <td><span class="badge badge--accent tabular-nums">{p.couponCode}</span></td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+)}

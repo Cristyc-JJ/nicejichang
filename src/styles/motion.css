@@ -1,0 +1,61 @@
+/* ==========================================================================
+   Unified Motion System — Smooth Reveal, Stagger, Image Zoom & Parallax
+   ========================================================================== */
+
+@keyframes pageFadeIn {
+  from { opacity: 0.01; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+main {
+  animation: pageFadeIn 420ms var(--ease-out);
+}
+
+.js-ready .reveal {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 580ms var(--ease-out) var(--reveal-delay, 0ms),
+    transform 580ms var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+.js-ready .reveal.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Slow Ken Burns on Hero Backdrop */
+@keyframes kenBurnsSlow {
+  0% { transform: scale(1.02) translate3d(0, 0, 0); }
+  100% { transform: scale(1.09) translate3d(-1.2%, -0.8%, 0); }
+}
+
+.hero-bg-img {
+  animation: kenBurnsSlow 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+[data-parallax] {
+  transition: transform 260ms var(--ease-out);
+  will-change: transform;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.mobile-drawer[data-open="true"] .mobile-drawer__panel {
+  animation: slideInRight 260ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  main, .hero-bg-img, .bg-orb, .atmo-particle { animation: none !important; }
+  .js-ready .reveal, .js-ready .reveal.is-revealed {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  [data-parallax] { transform: none !important; }
+}

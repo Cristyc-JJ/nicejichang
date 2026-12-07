@@ -1,0 +1,499 @@
+/* ==========================================================================
+   Airport Brands, Asymmetric TOP 3 Spotlight, Ranking & Affiliate CTA
+   ========================================================================== */
+
+.top3-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+.top3-showcase__secondary {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+/* CSS Geometric Brand Text Emblem (Zero Images) */
+.brand-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--emblem-color, #2563EB) 0%, #1E293B 100%);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+}
+
+.brand-emblem--sm { width: 40px; height: 40px; font-size: 0.8rem; border-radius: 12px; }
+.brand-emblem--md { width: 48px; height: 48px; font-size: 0.92rem; border-radius: 14px; }
+.brand-emblem--lg { width: 58px; height: 58px; font-size: 1.08rem; border-radius: 16px; }
+
+/* Complete Vertical Full-Width Airport Information Card (Phase 06) */
+.airport-full-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.airport-full-card {
+  background: var(--color-glass-strong);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base), border-color var(--duration-base);
+}
+
+.airport-full-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-accent-border);
+}
+
+.airport-full-card--top1 {
+  border: 1.5px solid rgba(37, 99, 235, 0.45);
+  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.11), var(--shadow-sm);
+}
+
+.airport-full-card--top3 {
+  border-left: 4px solid var(--color-accent);
+}
+
+.airport-full-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-5) var(--space-6);
+  background: linear-gradient(180deg, rgba(248, 250, 254, 0.96) 0%, rgba(255, 255, 255, 0.92) 100%);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.airport-full-card--top1 .airport-full-card__head {
+  background: linear-gradient(135deg, rgba(239, 246, 255, 0.95) 0%, rgba(245, 243, 255, 0.9) 100%);
+}
+
+.rank-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  padding: 0.4rem 0.75rem;
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--color-bg-subtle);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+}
+
+.rank-pill--top1 {
+  background: var(--gradient-brand);
+  color: #FFFFFF;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+}
+
+.rank-pill--top3 {
+  background: var(--color-dark);
+  color: #7DD3FC;
+  border-color: transparent;
+}
+
+.coupon-pill-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.45rem 0.35rem 0.85rem;
+  border-radius: 14px;
+  background: var(--color-bg);
+  border: 1px dashed var(--color-accent-border);
+}
+
+.coupon-pill-box__code {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--color-accent-hover);
+}
+
+.airport-full-card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.85fr);
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-6);
+  align-items: start;
+}
+
+.airport-full-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.airport-full-card__desc {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+.airport-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: 16px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.airport-spec-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.airport-tech-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-top: 0.25rem;
+}
+
+.airport-full-card__pricing {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #F8FAFE 0%, #F1F5FD 100%);
+  border: 1px solid var(--color-border);
+}
+
+.airport-price-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.airport-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.airport-price-row--primary {
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.airport-price-row--primary strong {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-accent-hover);
+}
+
+.airport-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.airport-full-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.85rem var(--space-6);
+  background: rgba(248, 250, 254, 0.85);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Vertical Typographic Article List (Zero Cover Images) */
+.article-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.article-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-glass-strong);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--duration-fast), border-color var(--duration-fast), box-shadow var(--duration-fast);
+}
+
+.article-list-row:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-accent-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.article-list-row__main { flex: 1; min-width: 0; }
+.article-list-row__action { flex-shrink: 0; }
+
+/* Vertical Knowledge Category Row */
+.knowledge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-glass-strong);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--duration-fast), border-color var(--duration-fast), box-shadow var(--duration-fast);
+}
+
+.knowledge-row:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-accent-border);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Real Official Brand Logo Container (Preserves original aspect ratio on light & dark) */
+.brand-logo-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.brand-logo-box--sm { width: 42px; height: 42px; border-radius: 12px; padding: 4px; }
+.brand-logo-box--md { width: 50px; height: 50px; border-radius: 15px; padding: 5px; }
+.brand-logo-box--lg { width: 62px; height: 62px; border-radius: 18px; padding: 6px; }
+
+.brand-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Brand Monogram Emblem (Fallback for Phase 01 DEMO) */
+.brand-monogram {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--gradient-brand);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+/* Image-Top Brand Card (for Carousel & 12-Brand Grid) */
+.brand-visual-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-image-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base), border-color var(--duration-base);
+}
+
+.brand-visual-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-accent-border);
+}
+
+.brand-visual-card__cover {
+  position: relative;
+  height: 152px;
+  overflow: hidden;
+  background: var(--color-dark);
+}
+
+.brand-visual-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--ease-out);
+}
+
+.brand-visual-card:hover .brand-visual-card__cover img {
+  transform: scale(1.08);
+}
+
+.brand-visual-card__cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 17, 32, 0.15) 0%, rgba(11, 17, 32, 0.72) 100%);
+}
+
+.brand-visual-card__badges {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  right: 0.85rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.brand-visual-card__body {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex: 1;
+}
+
+.brand-card__specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.spec-cell__label { font-size: 0.7rem; color: var(--color-text-muted); }
+.spec-cell__value { margin-top: 2px; font-size: var(--text-sm); font-weight: 650; color: var(--color-text); }
+
+/* Ranking Row List */
+.ranking-list { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.ranking-card {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1.3fr) minmax(0, 1.05fr) auto;
+  gap: var(--space-5);
+  align-items: center;
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-glass-strong);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-base), box-shadow var(--duration-base), border-color var(--duration-base);
+}
+
+.ranking-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-accent-border);
+}
+
+.ranking-card--top {
+  border-left: 4px solid var(--color-accent);
+}
+
+.ranking-card__rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--gradient-brand);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  box-shadow: 0 8px 18px rgba(59, 130, 246, 0.25);
+}
+
+.ranking-card__rank-num { font-size: 1.25rem; font-weight: 800; line-height: 1; }
+.ranking-card__rank-label { font-size: 0.6rem; letter-spacing: 0.08em; opacity: 0.85; }
+.ranking-card__brand { display: flex; align-items: flex-start; gap: var(--space-4); }
+
+.ranking-card__specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding-inline: var(--space-4);
+  border-left: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+}
+
+.ranking-card__actions { display: flex; flex-direction: column; gap: 0.45rem; min-width: 138px; }
+
+/* Centralized Affiliate CTA */
+.affiliate-cta {
+  padding: var(--space-6);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(239, 246, 255, 0.92) 100%);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.affiliate-cta__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+
+.affiliate-disclosure-note {
+  padding: var(--space-3) var(--space-4);
+  background: rgba(241, 245, 249, 0.85);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: 1.65;
+}
+
+/* Pricing Card (22px Rounded) */
+.price-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+
+.price-card--highlighted {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-md);
+}
+
+.price-card__amount { display: flex; align-items: baseline; gap: 0.35rem; margin-top: var(--space-3); }
+.price-card__number { font-family: var(--font-mono); font-size: 2rem; font-weight: 800; line-height: 1; color: var(--color-text); }
+.price-card__period { font-size: var(--text-xs); color: var(--color-text-muted); }
+.price-card__features { display: flex; flex-direction: column; gap: 0.6rem; padding-block: var(--space-4); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); font-size: var(--text-sm); color: var(--color-text-secondary); }
+.price-card__feature { display: flex; align-items: flex-start; gap: 0.5rem; }
+.price-card__check { color: var(--color-accent); font-weight: 800; flex-shrink: 0; }

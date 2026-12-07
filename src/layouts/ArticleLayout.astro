@@ -1,0 +1,137 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/layout/Breadcrumb.astro';
+import ArticleMeta from '@components/article/ArticleMeta.astro';
+import TableOfContents, { type TocHeading } from '@components/article/TableOfContents.astro';
+import type { MediaAsset } from '@data/media';
+import { buildArticleSchema, buildBreadcrumbSchema, type BreadcrumbItem } from '@utils/seo';
+import { SITE } from '@data/site';
+
+interface PrevNextLink {
+  title: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow: string;
+  breadcrumbs: BreadcrumbItem[];
+  publishedAt: string;
+  updatedAt: string;
+  author: string;
+  readingTime?: string;
+  category?: string;
+  isDemo?: boolean;
+  headings: TocHeading[];
+  coverImage?: MediaAsset;
+  prevArticle?: PrevNextLink | null;
+  nextArticle?: PrevNextLink | null;
+  schemas?: Array<Record<string, unknown> | null>;
+}
+
+const {
+  title,
+  description,
+  eyebrow,
+  breadcrumbs,
+  publishedAt,
+  updatedAt,
+  author,
+  readingTime,
+  category,
+  isDemo = false,
+  headings,
+  coverImage: _coverImage,
+  prevArticle = null,
+  nextArticle = null,
+  schemas = [],
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
+const articleSchema = buildArticleSchema({
+  title,
+  description,
+  url: canonicalUrl,
+  publishedAt,
+  updatedAt,
+  author,
+});
+const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbs);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogType="article"
+  showReadingProgress={true}
+  schemas={[breadcrumbSchema, articleSchema, ...schemas]}
+>
+  <div class="page-banner-wrap">
+    <header class="page-banner page-banner--css">
+      <div class="page-banner__scrim" aria-hidden="true"></div>
+
+      <div class="page-banner__inner">
+        <Breadcrumb items={breadcrumbs} />
+        <div style="margin-top: var(--space-5); max-width: 880px;">
+          <div class="cluster" style="gap: 0.5rem;">
+            <span class="badge badge--glass">{eyebrow}</span>
+            {isDemo && <span class="badge badge--demo">DEMO 模板</span>}
+          </div>
+          <h1 class="page-banner__title">{title}</h1>
+          <p class="page-banner__desc">{description}</p>
+        </div>
+        <div style="margin-top: var(--space-6);">
+          <ArticleMeta
+            publishedAt={publishedAt}
+            updatedAt={updatedAt}
+            author={author}
+            readingTime={readingTime}
+            category={category}
+            isDemo={isDemo}
+          />
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <section class="section section--compact">
+    <div class="container">
+      <div class="article-layout">
+        <div class="article-layout__main">
+          <slot name="before-prose" />
+          <div class="article-paper">
+            <div class="prose">
+              <slot />
+            </div>
+          </div>
+          <slot name="after-prose" />
+
+          {(prevArticle || nextArticle) && (
+            <nav class="article-prev-next" aria-label="上一篇与下一篇导航">
+              {prevArticle ? (
+                <a href={prevArticle.href} class="article-prev-next__card">
+                  <span class="data-label">← 上一篇</span>
+                  <strong style="font-size: var(--text-sm);">{prevArticle.title}</strong>
+                </a>
+              ) : <div />}
+              {nextArticle && (
+                <a href={nextArticle.href} class="article-prev-next__card" style="text-align: right;">
+                  <span class="data-label">下一篇 →</span>
+                  <strong style="font-size: var(--text-sm);">{nextArticle.title}</strong>
+                </a>
+              )}
+            </nav>
+          )}
+        </div>
+
+        <aside class="article-layout__aside">
+          <TableOfContents headings={headings} />
+          <slot name="sidebar" />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <slot name="below-article" />
+</BaseLayout>

@@ -1,0 +1,43 @@
+---
+import { AIRPORTS, type AirportBrand } from '@data/airports';
+import InteractiveDataTable from '@components/docs/InteractiveDataTable.astro';
+
+interface Props {
+  brands?: AirportBrand[];
+  title?: string;
+}
+
+const { brands = AIRPORTS, title = '12 家机场品牌核心参数横向对比表' } = Astro.props;
+
+const headers = [
+  '品牌名称',
+  '梯队',
+  '月付起步',
+  '年付 / 不限时',
+  '线路架构',
+  '节点规模',
+  '支持协议',
+  '优惠码',
+];
+
+const rows = brands.map((b) => [
+  { text: `${b.name} (${b.enName})`, href: `/brands/${b.slug}/` },
+  {
+    text: b.ranking ? `TOP ${b.ranking}` : b.recommendationIdentity,
+    badge: b.ranking === 1 ? 'badge--accent' : b.ranking ? 'badge--warm' : '',
+  },
+  { text: b.monthlyPrice },
+  { text: [b.yearlyPrice, b.oneTimeSummary].filter(Boolean).join(' / ') || '月付为主' },
+  { text: b.routes },
+  { text: b.nodesCount },
+  { text: b.protocols.join(' / ') },
+  { text: b.couponCode, badge: 'badge--accent' },
+]);
+---
+
+<InteractiveDataTable
+  title={title}
+  headers={headers}
+  rows={rows}
+  caption="Nice 机场 12 家收录品牌横向对比表"
+/>

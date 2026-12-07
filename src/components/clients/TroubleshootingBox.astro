@@ -1,0 +1,29 @@
+---
+interface Props {
+  symptom: string;
+  causes: string[];
+  actions: string[];
+}
+
+const { symptom, causes, actions } = Astro.props;
+---
+
+<div class="callout callout--caution">
+  <div class="callout__head">
+    <span>[!] 故障排查 · {symptom}</span>
+  </div>
+  <div class="callout__body stack-sm">
+    <div>
+      <strong>常见原因：</strong>
+      <ul style="list-style: disc; padding-left: 1.2rem; margin-top: 0.25rem;">
+        {causes.map((c) => <li>{c}</li>)}
+      </ul>
+    </div>
+    <div>
+      <strong>排查步骤：</strong>
+      <ol style="list-style: decimal; padding-left: 1.2rem; margin-top: 0.25rem;">
+        {actions.map((a) => <li>{a}</li>)}
+      </ol>
+    </div>
+  </div>
+</div>

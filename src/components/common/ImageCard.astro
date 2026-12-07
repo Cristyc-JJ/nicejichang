@@ -1,0 +1,56 @@
+---
+import type { MediaAsset } from '@data/media';
+
+interface Props {
+  title: string;
+  summary: string;
+  href: string;
+  category: string;
+  image: MediaAsset;
+  metaLeft?: string;
+  metaRight?: string;
+  badgeText?: string;
+  size?: 'default' | 'tall' | 'compact';
+}
+
+const {
+  title,
+  summary,
+  href,
+  category,
+  image,
+  metaLeft,
+  metaRight = '阅读全文 →',
+  badgeText,
+  size = 'default',
+} = Astro.props;
+
+const sizeClass =
+  size === 'tall' ? 'img-card img-card--tall' : size === 'compact' ? 'img-card img-card--compact' : 'img-card';
+---
+
+<a href={href} class={`${sizeClass} reveal`}>
+  <div class="img-card__media">
+    <img
+      src={image.src}
+      alt={image.alt}
+      width={image.width}
+      height={image.height}
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+  <div class="img-card__overlay" aria-hidden="true"></div>
+  <div class="img-card__body">
+    <div class="cluster" style="gap: 0.45rem;">
+      <span class="badge badge--glass">{category}</span>
+      {badgeText && <span class="badge badge--demo">{badgeText}</span>}
+    </div>
+    <h3 class="img-card__title">{title}</h3>
+    <p class="img-card__summary">{summary}</p>
+    <div class="img-card__meta">
+      <span class="tabular-nums">{metaLeft || ''}</span>
+      <span style="color: #7DD3FC; font-weight: 650;">{metaRight}</span>
+    </div>
+  </div>
+</a>

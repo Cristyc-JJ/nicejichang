@@ -1,0 +1,112 @@
+---
+import DocLayout, { type DocSidebarGroup } from '@layouts/DocLayout.astro';
+import InteractiveDataTable from '@components/docs/InteractiveDataTable.astro';
+import Callout from '@components/docs/Callout.astro';
+import DocReference from '@components/docs/DocReference.astro';
+import { MEDIA } from '@data/media';
+
+const sidebarGroups: DocSidebarGroup[] = [
+  {
+    title: '网络知识库目录',
+    items: [
+      { label: '01 · 什么是机场与订阅原理', href: '/knowledge/#basics' },
+      { label: '02 · 月付与年付及流量倍率', href: '/knowledge/#billing' },
+      { label: '03 · 机场选择与成本计算', href: '/knowledge/#selection' },
+      { label: '04 · 主流代理协议全百科', href: '/knowledge/#protocols' },
+    ],
+  },
+  {
+    title: '关联百科中心',
+    items: [
+      { label: '客户端配置教程中心', href: '/clients/' },
+      { label: '网络线路百科 (IPLC/IEPL)', href: '/network/' },
+      { label: '网络故障排查中心', href: '/fix/' },
+      { label: '12 家品牌横向对比', href: '/compare/' },
+    ],
+  },
+];
+
+const headings = [
+  { depth: 2, slug: 'basics', text: '什么是机场与订阅工作原理' },
+  { depth: 2, slug: 'billing', text: '月付与年付区别及流量倍率机制' },
+  { depth: 2, slug: 'selection', text: '机场选择方法与每 GB 成本计算' },
+  { depth: 2, slug: 'protocols', text: '主流代理协议百科（SS / SSR / Trojan / VLESS / REALITY / Hysteria 2）' },
+];
+
+const protocolHeaders = ['协议名称', '底层传输', '核心优势', '典型适用场景', '推荐客户端内核'];
+const protocolRows = [
+  [{ text: 'Shadowsocks (SS)' }, { text: 'TCP / UDP' }, { text: '轻量高效、几乎全平台兼容' }, { text: 'IPLC / IEPL 专线场景主力' }, { text: '全平台通用' }],
+  [{ text: 'Shadowsocks 2022' }, { text: 'TCP / UDP' }, { text: '新版现代 AEAD-2022 抗重放加密' }, { text: '注重安全性的中转/专线' }, { text: 'Mihomo / sing-box' }],
+  [{ text: 'SSR (ShadowsocksR)' }, { text: 'TCP' }, { text: '早期协议混淆扩展（已逐步被现代协议替代）' }, { text: '老旧设备兼容' }, { text: 'Shadowrocket / 传统客户端' }],
+  [{ text: 'Trojan' }, { text: 'TCP + TLS' }, { text: '伪装标准 HTTPS 流量，握手稳定' }, { text: '通用公网中转与企业专线' }, { text: 'Mihomo / Stash / Shadowrocket' }],
+  [{ text: 'VLESS' }, { text: 'TCP / UDP' }, { text: '无冗余加密开销、高吞吐低延迟' }, { text: '高并发开发与现代机场主流' }, { text: 'Mihomo / sing-box / Shadowrocket' }],
+  [{ text: 'REALITY' }, { text: 'TCP (TLS 伪装)' }, { text: '消除服务端 TLS 指纹特征，抗干扰能力极强' }, { text: '直连或高抗封锁需求场景' }, { text: 'Mihomo / sing-box' }],
+  [{ text: 'Hysteria 2' }, { text: 'QUIC (UDP)' }, { text: '高丢包弱网环境下吞吐优势明显' }, { text: '移动弱网与海外大文件传输' }, { text: 'Mihomo / sing-box / Shadowrocket' }],
+  [{ text: 'VMess' }, { text: 'TCP / WS' }, { text: 'V2Ray 经典协议，支持多路传输伪装' }, { text: '传统 V2Ray 节点兼容' }, { text: 'Mihomo / Shadowrocket / v2rayN' }],
+];
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '网络知识库' },
+];
+---
+
+<DocLayout
+  title="VLESS、Trojan、Shadowsocks 与 Hysteria 2 协议区别与机场基础知识"
+  description="一文看懂机场订阅原理、月付与年付区别、流量倍率计算公式，以及Shadowsocks、SS-2022、SSR、Trojan、VLESS、REALITY、Hysteria 2与VMess八大协议区别。"
+  eyebrow="KNOWLEDGE BASE"
+  breadcrumbs={breadcrumbs}
+  sidebarGroups={sidebarGroups}
+  headings={headings}
+  publishedAt="2026-12-01"
+  updatedAt="2026-12-07"
+  author="Nice 机场编辑团队"
+  readingTime="约 8 分钟"
+  category="网络知识库"
+  coverImage={MEDIA.bannerGuides}
+>
+  <Callout type="tip" title="核心结论（Answer-First）">
+    选机场先看三项硬指标：<strong>跨境线路类型</strong>（优先 IPLC / IEPL 专线，见 <a href="/network/">网络线路百科</a>）、<strong>流量倍率与单 GB 有效成本</strong>（见 <a href="/plans/">套餐价格中心</a> 与 <a href="/compare/">12 家品牌横向对比</a>），以及 <strong>协议与客户端兼容性</strong>（VLESS / Hysteria 2 需搭配 <a href="/clients/">Clash Verge Rev / Mihomo 或 sing-box</a>）。
+  </Callout>
+
+  <h2 id="basics">什么是机场与订阅工作原理</h2>
+  <p>
+    在中文网络语境中，“机场”指提供多地区代理节点与跨境加速线路的订阅制网络服务商。用户购买套餐后无需手动逐条输入服务器 IP 与密码，只需将服务商提供的<strong>订阅链接（Subscription URL）</strong>导入客户端，客户端即可自动拉取全部节点配置与分流规则，并在后续节点维护或新增时一键更新。
+  </p>
+
+  <Callout type="note" title="机场订阅 vs 传统单点 VPN">
+    传统 VPN 通常采用全局接管模式且协议特征明显；现代机场结合 <strong>Rule 规则分流</strong>（国内直连、海外走代理）与 IPLC/IEPL 专线入口，在延迟、速度与日常国内外混合访问体验上具有明显优势。
+  </Callout>
+
+  <h2 id="billing">月付与年付区别及流量倍率机制</h2>
+  <ul>
+    <li><strong>月付方案</strong>：试错成本低、随时可换，强烈建议新用户在首次体验任何品牌时先选月付测试晚高峰实际表现。</li>
+    <li><strong>年付 / 长周期方案</strong>：通常可叠加 1 年 8 折、2 年 7 折等阶梯折扣，单位成本更低，适合已验证稳定性的主力线路。</li>
+    <li><strong>不限时一次性流量包</strong>：购买固定总量（如 200GB / 600GB），不按月重置，适合低频使用或作为第二条应急备用线路。</li>
+    <li><strong>流量倍率（Multiplier）</strong>：若某节点标注 <code>1x</code>，使用 1GB 扣除 1GB；若标注 <code>2x</code> 或 <code>3x</code>，则按倍数扣除。全系 1x 倍率（如边缘节点、极连云、光年梯）的套餐流量最透明。</li>
+  </ul>
+
+  <h2 id="selection">机场选择方法与每 GB 成本计算</h2>
+  <p>
+    评估套餐性价比不能只看“起步价”或“节点总数”，建议结合以下公式核算真实成本：
+  </p>
+  <blockquote>
+    <p><strong>单 GB 有效成本 = 实际折后月付价格 ÷ (套餐月度流量 ÷ 常用主力节点倍率)</strong></p>
+  </blockquote>
+  <p>
+    举例：若某品牌标准月付 ¥22（8 折后 ¥17.6），含 120GB 月流量且全节点 1x 倍率，则每 GB 成本约为 <code>¥0.147 / GB</code>；若另需访问 ChatGPT / Claude 等 AI 服务，还需确认美/日/新节点是否支持解锁，并避免使用香港落地节点。
+  </p>
+
+  <h2 id="protocols">主流代理协议百科（SS / SSR / Trojan / VLESS / REALITY / Hysteria 2）</h2>
+  <InteractiveDataTable
+    title="八大主流代理协议技术特性对照表"
+    headers={protocolHeaders}
+    rows={protocolRows}
+    caption="Shadowsocks、SS-2022、SSR、Trojan、VLESS、REALITY、Hysteria 2 与 VMess 协议对照"
+  />
+
+  <div slot="after-prose" class="stack-md" style="margin-top: var(--space-6);">
+    <DocReference label="NEXT · 线路百科" title="深入理解 IPLC / IEPL / CN2 GIA / BGP 与晚高峰丢包原理" href="/network/" />
+    <DocReference label="NEXT · 故障排查" title="遇到订阅导入失败、DNS 异常或连接超时？查看排障中心" href="/fix/" />
+  </div>
+</DocLayout>

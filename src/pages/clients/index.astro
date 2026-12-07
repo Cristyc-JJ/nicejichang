@@ -1,0 +1,177 @@
+---
+import { getCollection } from 'astro:content';
+import DocLayout, { type DocSidebarGroup } from '@layouts/DocLayout.astro';
+import ClientCompatibilityTable from '@components/clients/ClientCompatibilityTable.astro';
+import StepGuide from '@components/clients/StepGuide.astro';
+import CommandBlock from '@components/clients/CommandBlock.astro';
+import ConfigurationPanel from '@components/clients/ConfigurationPanel.astro';
+import TroubleshootingBox from '@components/clients/TroubleshootingBox.astro';
+import ProtocolComparison from '@components/clients/ProtocolComparison.astro';
+import Callout from '@components/docs/Callout.astro';
+import DetailsBox from '@components/docs/DetailsBox.astro';
+import DiagramBox from '@components/docs/DiagramBox.astro';
+import ImageGallery from '@components/docs/ImageGallery.astro';
+import DocReference from '@components/docs/DocReference.astro';
+
+const guides = await getCollection('guides');
+
+const sidebarGroups: DocSidebarGroup[] = [
+  {
+    title: '客户端教程导航',
+    items: [
+      { label: '01 · 主流客户端兼容性', href: '/clients/#compatibility' },
+      { label: '02 · 标准配置步骤指南', href: '/clients/#steps' },
+      { label: '03 · 常见配置与命令', href: '/clients/#config' },
+      { label: '04 · 协议横向对比', href: '/clients/#protocols' },
+      { label: '05 · 故障排查清单', href: '/clients/#troubleshooting' },
+    ],
+  },
+  {
+    title: '深度专题文档',
+    items: guides.map((g) => ({
+      label: g.data.title.replace('[DEMO] ', ''),
+      href: `/guides/${g.id}/`,
+    })),
+  },
+];
+
+const headings = [
+  { depth: 2, slug: 'compatibility', text: '主流客户端兼容性对照' },
+  { depth: 2, slug: 'steps', text: '标准订阅导入四步指南' },
+  { depth: 2, slug: 'config', text: '推荐配置参数与 YAML 示例' },
+  { depth: 2, slug: 'protocols', text: '常见代理协议横向对比' },
+  { depth: 2, slug: 'diagrams', text: '架构图与配置画廊（Panzoom）' },
+  { depth: 2, slug: 'troubleshooting', text: '常见连接故障排查' },
+];
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '客户端教程' },
+];
+
+const sampleYaml = `mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+unified-delay: true
+
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  nameserver:
+    - https://dns.alidns.com/dns-query`;
+---
+
+<DocLayout
+  title="Clash Verge Rev 使用教程：订阅导入、规则配置与故障排查"
+  description="面向Windows、macOS、iOS与Android用户的第三方客户端完整教程，覆盖Clash Verge Rev、Mihomo、Shadowrocket与sing-box订阅导入、Rule分流与排障。"
+  eyebrow="CLIENT TUTORIAL HUB"
+  breadcrumbs={breadcrumbs}
+  sidebarGroups={sidebarGroups}
+  headings={headings}
+  publishedAt="2026-12-01"
+  updatedAt="2026-12-07"
+  author="Nice 机场编辑团队"
+  readingTime="约 10 分钟"
+  category="客户端教程"
+>
+  <Callout type="note" title="核心结论（Answer-First）">
+    2026 年桌面端（Windows / macOS / Linux）首选基于 Mihomo 内核的 <strong>Clash Verge Rev</strong>，iOS 端首选 <strong>Shadowrocket</strong> 或 Stash，Android 端首选 Clash Meta for Android，进阶用户可选 <strong>sing-box</strong>。导入前可先查阅 <a href="/knowledge/#protocols">八大代理协议区别</a>；如遇订阅拉取失败或 DNS 异常，请直接参考 <a href="/fix/">故障排查中心</a>；查看 12 家品牌支持协议请前往 <a href="/brands/">品牌档案库</a> 或 <a href="/ranking/">2026 排行榜</a>。
+  </Callout>
+
+  <h2 id="compatibility">主流客户端兼容性对照</h2>
+  <ClientCompatibilityTable />
+
+  <h2 id="steps">标准订阅导入四步指南</h2>
+  <StepGuide
+    steps={[
+      {
+        title: '确认操作系统与客户端版本',
+        description: '优先从官方 GitHub Releases 或 App Store 正版渠道下载客户端，避免第三方修改包。',
+        tip: '桌面端推荐 Clash Verge Rev（Mihomo 内核）；iOS 端常用 Stash 或 Shadowrocket。',
+      },
+      {
+        title: '获取对应内核格式的订阅链接',
+        description: '在服务商后台复制与当前客户端匹配的订阅地址（如 Clash YAML 或通用 Base64）。',
+      },
+      {
+        title: '导入订阅并切换为 Rule 规则分流模式',
+        description: '将模式设为 Rule（规则），确保国内常见站点直连、跨境服务走代理策略组。',
+      },
+      {
+        title: '开启系统代理或 TUN 模式并核验连通性',
+        description: '常规浏览器使用开启系统代理即可；命令行工具（CLI / Git / Docker）建议按需开启 TUN 或设置环境变量。',
+      },
+    ]}
+  />
+
+  <h2 id="config">推荐配置参数与 YAML 示例</h2>
+  <ConfigurationPanel
+    title="Mihomo / Clash 基础推荐参数"
+    items={[
+      { key: 'mode: rule', recommended: '规则分流', explanation: '按域名与 IP 规则自动分流，避免全部流量绕行导致国内访问变慢。' },
+      { key: 'enhanced-mode: fake-ip', recommended: '开启', explanation: '减少本地 DNS 解析往返延迟并降低 DNS 污染概率。' },
+      { key: 'unified-delay: true', recommended: '开启', explanation: '更准确评估握手后的真实端到端延迟。' },
+    ]}
+  />
+
+  <CommandBlock title="base-override.yaml（点击右上角一键复制）" language="yaml" code={sampleYaml} />
+
+  <DetailsBox title="展开查看终端命令行代理环境变量示例（PowerShell / Bash）">
+    <CommandBlock
+      title="PowerShell 临时代理设置"
+      language="powershell"
+      code={`$env:HTTP_PROXY="http://127.0.0.1:7890"\n$env:HTTPS_PROXY="http://127.0.0.1:7890"`}
+    />
+  </DetailsBox>
+
+  <h2 id="protocols">常见代理协议横向对比</h2>
+  <ProtocolComparison />
+
+  <h2 id="diagrams">架构图与配置画廊（支持 Panzoom 放大）</h2>
+  <DiagramBox title="系统代理 vs TUN 模式流量接管对比图">
+    <svg viewBox="0 0 640 120" width="640" height="120" fill="none" role="img" aria-label="系统代理与TUN对比" style="width: 100%; height: auto;">
+      <rect x="12" y="16" width="290" height="88" rx="6" fill="#FFFFFF" stroke="#D4D0C6" />
+      <text x="157" y="42" text-anchor="middle" fill="#191A1C" font-size="13" font-weight="700">系统代理（HTTP/SOCKS）</text>
+      <text x="157" y="68" text-anchor="middle" fill="#484A4F" font-size="11">接管浏览器与遵循系统代理的应用</text>
+      <text x="157" y="88" text-anchor="middle" fill="#1C7347" font-size="11">轻量 · 无需管理员权限</text>
+
+      <rect x="338" y="16" width="290" height="88" rx="6" fill="#202124" stroke="#F07836" />
+      <text x="483" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">TUN 虚拟网卡模式</text>
+      <text x="483" y="68" text-anchor="middle" fill="#D2D4D9" font-size="11">接管全系统 TCP / UDP 与终端 CLI 流量</text>
+      <text x="483" y="88" text-anchor="middle" fill="#F07836" font-size="11">适合开发工具与游戏/UDP 场景</text>
+    </svg>
+  </DiagramBox>
+
+  <ImageGallery
+    items={[
+      { title: '订阅导入界面结构', caption: '核对更新间隔与覆写策略', svgLabel: 'PROFILE IMPORT', badge: 'STEP 01' },
+      { title: '策略组节点选择', caption: '按业务场景隔离 AI 与日常流量', svgLabel: 'PROXY GROUPS', badge: 'STEP 02' },
+      { title: '连接日志与排障视图', caption: '实时观察规则命中与出口状态', svgLabel: 'CONNECTIONS LOG', badge: 'STEP 03' },
+    ]}
+  />
+
+  <h2 id="troubleshooting">常见连接故障排查</h2>
+  <TroubleshootingBox
+    symptom="订阅导入成功但所有节点超时 / 无法打开网页"
+    causes={[
+      '系统本地时间与标准网络时间偏差超过 90 秒，导致 TLS / VMess 鉴权失败。',
+      '同时开启了多个代理软件或浏览器插件导致本地端口（如 7890）冲突。',
+      '本地开启了系统代理但客户端未启动，或规则文件未正确下载。',
+    ]}
+    actions={[
+      '开启操作系统“自动设置时间”并立即同步一次时钟。',
+      '关闭浏览器代理扩展与其他 VPN 工具，仅保留单一主客户端运行。',
+      '在客户端连接日志中查看目标请求命中的规则与报错信息。',
+    ]}
+  />
+
+  <div slot="after-prose" style="margin-top: var(--space-8);">
+    <DocReference
+      label="NEXT STEP · 选型参考"
+      title="查看 12 家机场品牌数据库与 TOP 3 推荐榜单"
+      href="/ranking/"
+      description="对比各品牌当前核验状态与官方注册入口。"
+    />
+  </div>
+</DocLayout>

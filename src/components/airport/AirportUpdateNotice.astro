@@ -1,0 +1,20 @@
+---
+interface Props {
+  lastUpdated: string;
+  positioning?: string;
+}
+
+const { lastUpdated, positioning } = Astro.props;
+---
+
+<aside class="callout callout--note" role="note">
+  <div class="callout__head">
+    <span>[ARCHIVE UPDATE · 档案资料说明]</span>
+  </div>
+  <div class="callout__body">
+    <p>
+      本品牌档案更新于 <strong class="tabular-nums">{lastUpdated}</strong>{positioning ? ` · 核心定位：${positioning}` : ''}。
+      套餐价格与优惠码折扣实时变动时，请以官网结算页最终显示金额为准。
+    </p>
+  </div>
+</aside>

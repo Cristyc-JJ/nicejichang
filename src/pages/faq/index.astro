@@ -1,0 +1,107 @@
+---
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+import FAQAccordion from '@components/common/FAQAccordion.astro';
+import CTASection from '@components/common/CTASection.astro';
+import { buildFAQSchema } from '@utils/seo';
+
+const allFaqs = [
+  {
+    id: 'faq-which-airport',
+    category: '选型指南',
+    question: '2026 年机场推荐哪个？如何选适合自己的月付机场？',
+    answer:
+      '如果追求晚高峰稳定与全线 IPLC 专线，可重点关注 TOP 1 边缘节点（月付 ¥22 起，8 折码 xk808）、TOP 2 极连云（月付 ¥18 起，码 JLY888）与 TOP 3 光年梯（月付 ¥18 起，8 折码 GNT80）；如果预算优先且想低门槛月付试错，可对比快狸与可信云（均为 ¥15/月起）。建议前往 /ranking/ 排行榜或 /compare/ 横向对比页按需筛选。',
+  },
+  {
+    id: 'faq-monthly-price',
+    category: '价格说明',
+    question: '机场月付一般多少钱？为什么不能把年付月均价当成月付？',
+    answer:
+      '目前主流中转与 IPLC/IEPL 专线机场的真实单月起步价集中在 ¥15–¥25/月。本站 /plans/ 套餐价格中心严格按 月付 → 季付 → 半年付 → 年付 → 一次性 分列，不将年付折合单月均价冒充真实月付，方便读者准确控制首次试错预算。',
+  },
+  {
+    id: 'faq-iplc-vs-iepl',
+    category: '网络线路',
+    question: 'IPLC 和 IEPL 专线有什么区别？比普通 BGP 中转好在哪里？',
+    answer:
+      'IPLC 为点对点物理层国际私有租用线路，IEPL 为二层以太网国际专线，两者均绕过运营商公网国际出口拥塞段，晚高峰延迟与丢包率显著优于普通公网中转。详细路径图与指标对比请见 /network/ 网络线路百科。',
+  },
+  {
+    id: 'faq-clash-import',
+    category: '客户端教程',
+    question: 'Clash Verge Rev 怎么导入机场订阅？',
+    answer:
+      '从官网下载安装 Clash Verge Rev（Mihomo 内核），在机场后台复制 Clash 格式订阅链接，打开客户端“配置 / Profiles”粘贴 URL 导入，再将代理模式切换为 Rule（规则分流）并开启系统代理即可。完整图文步骤请见 /clients/ 客户端教程中心。',
+  },
+  {
+    id: 'faq-protocols',
+    category: '协议百科',
+    question: 'Shadowsocks、Trojan、VLESS 与 Hysteria 2 有什么区别？',
+    answer:
+      'Shadowsocks 轻量通用、Trojan 基于标准 TLS 稳定兼容、VLESS 无冗余加密吞吐高、Hysteria 2 基于 QUIC 在高丢包弱网环境速度优势明显。完整八大协议技术对照表请查阅 /knowledge/#protocols。',
+  },
+  {
+    id: 'faq-multiplier',
+    category: '流量计费',
+    question: '机场节点上的 1x / 2x 流量倍率是什么意思？',
+    answer:
+      '1x 表示消耗 1GB 流量扣除 1GB 配额，2x 表示扣除 2GB 配额。边缘节点、极连云、光年梯均提供全系 1x 流量倍率，真实可用流量最直观。详见 /knowledge/#billing。',
+  },
+  {
+    id: 'faq-disclosure',
+    category: '商业披露',
+    question: '站内注册按钮包含推广链接吗？会影响客观参数展示吗？',
+    answer:
+      '本站部分链接包含商业推广关系。当用户通过相关链接注册或购买服务时，本站可能获得推广佣金。推荐展示顺序与客观性能排名不是同一概念，详见 /legal/disclosure/ 商业推广披露。',
+  },
+];
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '常见问题 FAQ' },
+];
+---
+
+<CategoryLayout
+  title="机场常见问题 FAQ：月付与年付区别、流量倍率、优惠码与选购解答"
+  description="汇总 2026 年机场推荐、月付价格、IPLC 与 IEPL 区别、Clash Verge Rev 订阅导入、代理协议对比及商业推广披露等高频问题解答。"
+  eyebrow="AEO & FAQ CENTER"
+  breadcrumbs={breadcrumbs}
+  stats={[
+    { label: '高频问答', value: `${allFaqs.length} 题` },
+    { label: '结构化数据', value: 'FAQPage JSON-LD' },
+    { label: '内链覆盖', value: '直达各专题' },
+    { label: '独立锚点', value: '全量支持' },
+  ]}
+  schemas={[buildFAQSchema(allFaqs)]}
+>
+  <section class="section section--compact">
+    <div class="container container--narrow stack-lg">
+      <FAQAccordion items={allFaqs} openFirst={true} />
+
+      <div class="card">
+        <span class="eyebrow">QUICK CONTEXTUAL LINKS</span>
+        <h2 class="h4" style="margin-top: 0.4rem;">延伸阅读与工具直达</h2>
+        <div class="cluster" style="margin-top: var(--space-4);">
+          <a href="/ranking/" class="btn btn--secondary btn--sm">2026 机场排行榜</a>
+          <a href="/plans/" class="btn btn--secondary btn--sm">套餐价格与优惠码</a>
+          <a href="/compare/" class="btn btn--secondary btn--sm">12 家品牌横向对比</a>
+          <a href="/knowledge/" class="btn btn--secondary btn--sm">协议与基础知识库</a>
+          <a href="/network/" class="btn btn--secondary btn--sm">IPLC/IEPL 线路百科</a>
+          <a href="/clients/" class="btn btn--secondary btn--sm">Clash Verge Rev 教程</a>
+          <a href="/fix/" class="btn btn--secondary btn--sm">网络故障排查中心</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CTASection
+    eyebrow="STILL HAVE QUESTIONS?"
+    title="遇到具体订阅或节点故障？"
+    description="可前往故障排查中心按症状逐步定位，或通过联系页面向编辑团队反馈。"
+    primaryLabel="打开故障排查中心"
+    primaryHref="/fix/"
+    secondaryLabel="联系编辑团队"
+    secondaryHref="/contact/"
+  />
+</CategoryLayout>

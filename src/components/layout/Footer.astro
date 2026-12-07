@@ -1,0 +1,77 @@
+---
+import { SITE } from '@data/site';
+import { FOOTER_COLUMNS } from '@data/navigation';
+---
+
+<div class="site-footer-wrap">
+  <footer class="site-footer">
+    <div class="bg-orb bg-orb--azure" style="opacity: 0.35;" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb--violet" style="opacity: 0.4;" aria-hidden="true"></div>
+
+    <div class="site-footer__inner">
+      <div class="site-footer__main">
+        <div>
+          <a href="/" class="brand-mark">
+            <svg class="brand-mark__icon" viewBox="0 0 64 64" width="36" height="36" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="ftrLogoDot" x1="36" y1="12" x2="50" y2="24" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="100%" stop-color="#8B5CF6" />
+                </linearGradient>
+              </defs>
+              <rect width="64" height="64" rx="18" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.22)" stroke-width="2" />
+              <path d="M17 45V19H24.2L39.8 36.5V19H47V45H39.8L24.2 27.5V45H17Z" fill="#F8FAFC" />
+              <circle cx="44" cy="18" r="5" fill="url(#ftrLogoDot)" />
+            </svg>
+            <span class="brand-mark__text">
+              <span class="brand-mark__name" style="color: #FFFFFF;">{SITE.name}</span>
+              <span class="brand-mark__tagline" style="color: #94A3B8;">{SITE.domain}</span>
+            </span>
+          </a>
+          <p class="site-footer__brand-desc">
+            {SITE.description} 采用沉浸式视觉编辑博客与结构化品牌档案双引擎，透明记录 12 家机场品牌与客户端实操指南。
+          </p>
+          <div class="stack-sm" style="margin-top: 1.25rem; font-size: 0.8125rem; color: #94A3B8;">
+            <span>索引保护：开发预览阶段保持 noindex</span>
+            <span>
+              联系邮箱：
+              <a href={`mailto:${SITE.contactEmail}`} class="site-footer__link" style="color: #7DD3FC;">
+                {SITE.contactEmail}
+              </a>
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="site-footer__col-title">{FOOTER_COLUMNS.core.title}</h2>
+          <ul class="site-footer__links">
+            {FOOTER_COLUMNS.core.links.map((link) => (
+              <li>
+                <a href={link.href} class="site-footer__link">{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="site-footer__col-title">{FOOTER_COLUMNS.knowledge.title}</h2>
+          <ul class="site-footer__links">
+            {FOOTER_COLUMNS.knowledge.links.map((link) => (
+              <li>
+                <a href={link.href} class="site-footer__link">{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="site-footer__bottom">
+        <p>© {SITE.copyrightYear} {SITE.name}（{SITE.domain}）. 保留所有权利。</p>
+        <div class="cluster" style="gap: 1rem;">
+          <span class="tabular-nums">更新于 {SITE.updatedLabel}</span>
+          <span>Astro 5 Static · Visual Editorial Edition</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>

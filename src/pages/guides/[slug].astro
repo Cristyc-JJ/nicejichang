@@ -1,0 +1,133 @@
+---
+import { getCollection, render } from 'astro:content';
+import DocLayout, { type DocSidebarGroup } from '@layouts/DocLayout.astro';
+import FAQAccordion from '@components/common/FAQAccordion.astro';
+import RelatedArticles from '@components/article/RelatedArticles.astro';
+import Callout from '@components/docs/Callout.astro';
+import DiagramBox from '@components/docs/DiagramBox.astro';
+import DocReference from '@components/docs/DocReference.astro';
+import { MEDIA } from '@data/media';
+import { buildFAQSchema } from '@utils/seo';
+
+export async function getStaticPaths() {
+  const guides = (await getCollection('guides')).sort((a, b) =>
+    a.data.publishedAt.localeCompare(b.data.publishedAt)
+  );
+  return guides.map((guide, index) => ({
+    params: { slug: guide.id },
+    props: {
+      guide,
+      allGuides: guides,
+      prevGuide: index > 0 ? guides[index - 1] : null,
+      nextGuide: index < guides.length - 1 ? guides[index + 1] : null,
+    },
+  }));
+}
+
+const { guide, allGuides, prevGuide, nextGuide } = Astro.props;
+const { Content, headings } = await render(guide);
+
+const sidebarGroups: DocSidebarGroup[] = [
+  {
+    title: '客户端教程中心',
+    items: [
+      { label: '客户端配置总览与步骤', href: '/clients/' },
+      { label: '全部网络技术指南', href: '/guides/' },
+    ],
+  },
+  {
+    title: '技术指南文档树',
+    items: allGuides.map((g) => ({
+      label: g.data.title.replace('[DEMO] ', ''),
+      href: `/guides/${g.id}/`,
+    })),
+  },
+  {
+    title: '关联商业门户',
+    items: [
+      { label: '2026 机场推荐', href: '/recommend/' },
+      { label: '12 家品牌档案库', href: '/brands/' },
+      { label: '机场排行榜', href: '/ranking/' },
+    ],
+  },
+];
+
+const relatedItems = allGuides
+  .filter((g) => g.id !== guide.id)
+  .map((g) => ({
+    title: g.data.title,
+    summary: g.data.summary,
+    href: `/guides/${g.id}/`,
+    category: g.data.category,
+    date: g.data.updatedAt,
+    readingTime: g.data.readingTime,
+    isDemo: g.data.isDemo,
+  }));
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '网络指南', href: '/guides/' },
+  { label: guide.data.title },
+];
+
+const faqSchema = guide.data.faqs.length ? buildFAQSchema(guide.data.faqs) : null;
+---
+
+<DocLayout
+  title={guide.data.title}
+  description={guide.data.summary}
+  eyebrow={`GUIDE · ${guide.data.difficulty}`}
+  breadcrumbs={breadcrumbs}
+  sidebarGroups={sidebarGroups}
+  headings={headings}
+  publishedAt={guide.data.publishedAt}
+  updatedAt={guide.data.updatedAt}
+  author={guide.data.author}
+  readingTime={guide.data.readingTime}
+  category={guide.data.category}
+  isDemo={guide.data.isDemo}
+  coverImage={MEDIA.bannerGuides}
+  prevArticle={prevGuide ? { title: prevGuide.data.title, href: `/guides/${prevGuide.id}/` } : null}
+  nextArticle={nextGuide ? { title: nextGuide.data.title, href: `/guides/${nextGuide.id}/` } : null}
+  schemas={[faqSchema]}
+>
+  <Callout type="tip" title="阅读交互提示 · Big-Doc 融合引擎">
+    本页面支持左侧文档树折叠与拖拽调宽、右侧目录滚动高亮（Scroll-Spy）、代码块右上角一键复制以及技术流程图点击放大（Panzoom）。
+  </Callout>
+
+  <Content />
+
+  <DiagramBox title="客户端分流请求生命周期示意图" caption="点击可进入 Panzoom 放大与拖拽视图">
+    <svg viewBox="0 0 640 130" width="640" height="130" fill="none" role="img" aria-label="规则分流流程图" style="width: 100%; height: auto;">
+      <rect x="10" y="38" width="120" height="54" rx="12" fill="#0F172A" stroke="#38BDF8" stroke-width="1.5" />
+      <text x="70" y="69" text-anchor="middle" fill="#FFFFFF" font-size="12" font-family="sans-serif">本地应用请求</text>
+      <line x1="130" y1="65" x2="180" y2="65" stroke="#64748B" stroke-width="1.8" />
+      <rect x="180" y="38" width="140" height="54" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
+      <text x="250" y="69" text-anchor="middle" fill="#0F172A" font-size="12" font-family="sans-serif">Mihomo 规则引擎</text>
+      <line x1="320" y1="52" x2="395" y2="30" stroke="#059669" stroke-width="1.8" />
+      <line x1="320" y1="78" x2="395" y2="100" stroke="#3B82F6" stroke-width="1.8" />
+      <rect x="395" y="10" width="230" height="40" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="1.2" />
+      <text x="510" y="34" text-anchor="middle" fill="#059669" font-size="12" font-family="sans-serif">DIRECT · 国内直连出口</text>
+      <rect x="395" y="80" width="230" height="40" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.2" />
+      <text x="510" y="104" text-anchor="middle" fill="#1D4ED8" font-size="12" font-family="sans-serif">PROXY · 指定策略组节点</text>
+    </svg>
+  </DiagramBox>
+
+  <div slot="after-prose" class="stack-lg" style="margin-top: var(--space-8);">
+    <DocReference
+      label="CROSS REFERENCE · 延伸阅读"
+      title="前往客户端配置教程中心查看协议对照与步骤指南"
+      href="/clients/"
+      description="包含 Clash Verge Rev / Stash / Shadowrocket / sing-box 兼容性对照与排障清单。"
+    />
+
+    {guide.data.faqs.length > 0 && (
+      <div>
+        <h2 class="h3" style="margin-bottom: var(--space-4);">本文常见问题</h2>
+        <FAQAccordion items={guide.data.faqs} openFirst={true} />
+      </div>
+    )}
+  </div>
+
+  <RelatedArticles slot="below-doc" title="更多网络技术指南" items={relatedItems} />
+</DocLayout>

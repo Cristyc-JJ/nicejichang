@@ -1,0 +1,14 @@
+---
+import PanzoomViewer from './PanzoomViewer.astro';
+
+interface Props {
+  title: string;
+  caption?: string;
+}
+
+const { title, caption = '点击放大支持缩放与拖拽' } = Astro.props;
+---
+
+<PanzoomViewer title={title} caption={caption}>
+  <slot />
+</PanzoomViewer>
