@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nicejichang.click/sitemap-index.xml
+Sitemap: https://nicejichang.click/sitemap.xml
