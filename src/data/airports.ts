@@ -320,7 +320,7 @@ export const AIRPORTS: AirportBrand[] = [
       '强调高强度加密、无日志策略与匿名支付的 IEPL 专线服务，支持 VLESS 与 Trojan 现代协议，提供 ¥15/月小包及 ¥96/年轻量档。',
     introduction:
       '可信云（Kosing Cloud）定位隐私优先的 IEPL 专线机场，原生支持 VLESS 与 Trojan 现代加密协议，强调无日志策略与匿名支付支持。覆盖 110+ 节点，提供 ¥15/月（60GB）与 ¥96/年轻量年付，同时覆盖 150GB（¥25）、300GB（¥50）与 600GB（¥100）标准至专业档位，配合 8 折码 kxy80 进一步降低成本。',
-    affiliateUrl: 'https://shadow_vps.kosingaff.com/#/register?code=UvY3PsfK',
+    affiliateUrl: 'https://shadow_vps.kosingaff.com/#/register?code=R2ekQaIx',
     affiliateDisclosure: AFFILIATE_DISCLOSURE_TEXT,
     ranking: null,
     recommendationTier: '品牌库收录',
