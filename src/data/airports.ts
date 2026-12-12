@@ -188,7 +188,7 @@ export const AIRPORTS: AirportBrand[] = [
       '全程 IPLC 物理专线（最高 2.5Gbps），原生支持 VLESS、Trojan 与 Hysteria 2 现代协议，120+ 节点统一 1x 倍率且不限设备数。',
     introduction:
       '光年梯（Lightyear）位列 Nice 机场 TOP 3 精选推荐位，主打全程 IPLC 物理专线（最高 2.5Gbps）并提供高端独享私人专线方案。其协议栈高度现代化，全面支持 VLESS、Trojan 与弱网表现突出的 Hysteria 2，120+ 节点统一 1x 倍率且不限设备数。入门月付 ¥18/月（110GB），提供 ¥89/年限时包，并支持 8 折码 GNT80 叠加长周期折扣。',
-    affiliateUrl: 'https://Rumors.gntaff.com/#/?code=5bgItxnH',
+    affiliateUrl: 'https://gnt001.gntvipaff.cc/#/?code==5bgItxnH',
     affiliateDisclosure: AFFILIATE_DISCLOSURE_TEXT,
     ranking: 3,
     recommendationTier: 'TOP 3',
